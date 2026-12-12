@@ -36,4 +36,4 @@ Mỗi thư mục có README riêng với hướng dẫn chi tiết.
 | `DID_API_KEY` | API key phía ví did-wallet |
 | `FEE_PAYER_MNEMONIC` | Tài khoản trả phí của module did:cheqd (trong `cheqd-module/.env`) |
 
-> Không đưa giá trị thật của các biến trên lên repo.
+
