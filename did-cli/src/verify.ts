@@ -20,7 +20,7 @@ const sameSet = (a: string[], b: string[]) =>
  *  - chỉ chứa ĐÚNG các khóa công khai Client mong đợi (không thừa, không thiếu);
  *  - authentication chỉ tham chiếu tới các khóa đó;
  *  - service và alsoKnownAs giữ nguyên như bản hiện hành trên mạng (`current`; tạo DID thì phải trống),
- *    trừ khi Client đang sửa service (`allowServiceChange`): khi đó từng service phải đúng dạng;
+ *    trừ khi Client đang cập nhật thông tin khác (`allowServiceChange`): khi đó service, alsoKnownAs phải đúng dạng;
  *  - không có quan hệ xác thực khác mà Client không yêu cầu.
  */
 export function checkDidDocument(doc: any, did: string, expectedX: string[], current: any = null, allowServiceChange = false): CheckResult {
@@ -61,7 +61,10 @@ export function checkDidDocument(doc: any, did: string, expectedX: string[], cur
       ? 'service trong DID Document khác bản hiện hành trên mạng, trong khi thao tác này không được đổi service'
       : 'DID Document có trường service mà Client không yêu cầu');
   }
-  if (JSON.stringify(doc.alsoKnownAs ?? []) !== JSON.stringify(current?.alsoKnownAs ?? [])) {
+  if (allowServiceChange && current) {
+    const aka = doc.alsoKnownAs ?? [];
+    if (!Array.isArray(aka) || aka.some((x: any) => typeof x !== 'string' || !/^[A-Za-z][A-Za-z0-9+.-]*:\S+$/.test(x))) errors.push('alsoKnownAs phải là mảng URI');
+  } else if (JSON.stringify(doc.alsoKnownAs ?? []) !== JSON.stringify(current?.alsoKnownAs ?? [])) {
     errors.push('alsoKnownAs trong DID Document khác bản hiện hành trên mạng');
   }
   return { ok: errors.length === 0, errors };
@@ -88,6 +91,13 @@ export function normServices(doc: any): any[] {
 }
 
 export interface ServiceDiff { added: any[]; removed: any[]; changed: { before: any; after: any }[] }
+export interface AkaDiff { added: string[]; removed: string[] }
+
+/** So sánh alsoKnownAs của bản mới với bản hiện hành */
+export function diffAka(current: any, next: any): AkaDiff {
+  const b: string[] = (current?.alsoKnownAs ?? []).map(String); const a: string[] = (next?.alsoKnownAs ?? []).map(String);
+  return { added: a.filter((x) => !b.includes(x)), removed: b.filter((x) => !a.includes(x)) };
+}
 
 /** So sánh service của bản mới với bản hiện hành trên mạng */
 export function diffServices(current: any, next: any): ServiceDiff {

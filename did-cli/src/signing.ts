@@ -9,7 +9,7 @@ import { Wallet, frag } from './wallet.ts';
 import type { StoredKey } from './wallet.ts';
 import { signerFor } from './signer.ts';
 import { createPublicKey, verify } from 'node:crypto';
-import { checkDidDocument, checkRequiredSigners, checkPayloadContains, diffServices, normServices } from './verify.ts';
+import { checkDidDocument, checkRequiredSigners, checkPayloadContains, diffServices, normServices, diffAka, type AkaDiff } from './verify.ts';
 import type { ServiceDiff } from './verify.ts';
 import { keyX, keyMaterial } from './keys.ts';
 
@@ -105,6 +105,7 @@ export function analyze(response: any, wallet: Wallet, keyRef?: string, syncErro
   let newKid: string | undefined;
   let updateKind: 'key' | 'service' | undefined;
   let serviceDiff: ServiceDiff | null = null;
+  let akaDiff: AkaDiff | null = null;
   let expectedSigners: string[];
   let expectedX: string[] | null = null;
 
@@ -155,6 +156,7 @@ export function analyze(response: any, wallet: Wallet, keyRef?: string, syncErro
       expectedSigners = active.map((k) => k.kid!);
       expectedX = active.map((k) => k.publicJwk.x);
       serviceDiff = diffServices(currentDoc, doc);
+      akaDiff = diffAka(currentDoc, doc);
     }
   } else {
     did = payload.id;
@@ -212,8 +214,10 @@ export function analyze(response: any, wallet: Wallet, keyRef?: string, syncErro
       e.push('Danh sách khóa hoặc authentication khác bản hiện hành trên mạng');
     }
     const d = serviceDiff!;
-    if (!d.added.length && !d.removed.length && !d.changed.length) e.push('Không có thay đổi service nào so với bản hiện hành');
-    checks.push({ title: 'So với bản trên mạng: khóa giữ nguyên, chỉ service thay đổi', errors: e });
+    const ad = akaDiff!;
+    if (!d.added.length && !d.removed.length && !d.changed.length && !ad.added.length && !ad.removed.length
+      && JSON.stringify(payload.didDocument?.alsoKnownAs ?? []) === JSON.stringify(currentDoc?.alsoKnownAs ?? [])) e.push('Không có thay đổi nào so với bản hiện hành');
+    checks.push({ title: 'So với bản trên mạng: khóa giữ nguyên, chỉ service, alsoKnownAs thay đổi', errors: e });
   }
 
   // 5. Kiểm tra sơ bộ dãy byte cần ký
@@ -221,10 +225,10 @@ export function analyze(response: any, wallet: Wallet, keyRef?: string, syncErro
   // Khóa xuất hiện trong dữ liệu cần ký đúng dạng đã viết trong DID Document (x của JWK hoặc chuỗi multibase)
   const payloadKeys = (payload.didDocument?.verificationMethod ?? [])
     .filter((v: any) => expectedX?.includes(keyX(v) ?? '')).map((v: any) => keyMaterial(v)).filter(Boolean) as string[];
-  const newEndpoints = serviceDiff ? [...serviceDiff.added, ...serviceDiff.changed.map((c) => c.after)].flatMap((s) => s.serviceEndpoint)
+  const newEndpoints = serviceDiff ? [...serviceDiff.added, ...serviceDiff.changed.map((c) => c.after)].flatMap((s) => s.serviceEndpoint).concat(akaDiff?.added ?? [])
     : createServices.flatMap((s) => s.serviceEndpoint);
   checks.push({ title: 'serializedPayload chứa DID'
-      + (updateKind === 'service' ? ' và service mới' : expectedX ? ' và khóa công khai mới' : '') + (createServices.length ? ', endpoint của service' : '') + ' (kiểm tra sơ bộ)',
+      + (updateKind === 'service' ? ' và service, alsoKnownAs mới' : expectedX ? ' và khóa công khai mới' : '') + (createServices.length ? ', endpoint của service' : '') + ' (kiểm tra sơ bộ)',
     errors: checkPayloadContains(list[0].serializedPayload ?? '', [did, ...payloadKeys, ...newEndpoints]).errors });
 
   // 6. Có đủ khóa bí mật để ký
@@ -237,7 +241,8 @@ export function analyze(response: any, wallet: Wallet, keyRef?: string, syncErro
         ...createServices.map((s) => `+ Service ${frag(s.id)} (${s.type}): ${eps(s)}`)]
     : updateKind === 'key' ? [`THAY KHÓA của ${did}`, `Gỡ: ${expectedSigners.slice(1).map(frag).join(', ')}`, `Thêm: ${frag(newKid)} (x = ${newKey!.publicJwk.x})`,
         ...(keptServices ? [`Service giữ nguyên: ${keptServices}`] : [])]
-    : updateKind === 'service' ? [`CẬP NHẬT SERVICE của ${did}`, `Khóa giữ nguyên, ký bằng: ${expectedSigners.map(frag).join(', ')}`, ...describeServiceDiff(serviceDiff!)]
+    : updateKind === 'service' ? [`CẬP NHẬT THÔNG TIN KHÁC của ${did}`, `Khóa giữ nguyên, ký bằng: ${expectedSigners.map(frag).join(', ')}`, ...describeServiceDiff(serviceDiff!),
+        ...akaDiff!.added.map((x) => `+ Thêm alsoKnownAs ${x}`), ...akaDiff!.removed.map((x) => `- Gỡ alsoKnownAs ${x}`)]
     : [`VÔ HIỆU HÓA VĨNH VIỄN ${did}`, 'DID đã vô hiệu hóa không thể cập nhật hay kích hoạt lại', `Ký bằng: ${expectedSigners.map(frag).join(', ')}`];
 
   const ok = checks.every((c) => c.errors.length === 0) && sameSet(kids, expectedSigners);

@@ -71,6 +71,10 @@ public class DidOperationEntity {
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 
+    /* Tên Client (theo API key) đã tạo thao tác; chỉ Client này được tiếp tục hoặc tra cứu jobId. */
+    @Column(name = "client_id")
+    private String clientId;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -134,6 +138,11 @@ public class DidOperationEntity {
         this.updatedAt = LocalDateTime.now();
     }
 
+    /** Gắn thao tác với Client đã xác thực bằng API key (gọi một lần khi lưu thao tác). */
+    public void assignClient(String clientId) {
+        this.clientId = clientId;
+    }
+
     public List<String> getRequiredSignerList() {
         return requiredSigners == null || requiredSigners.isBlank()
                 ? List.of()
@@ -155,4 +164,5 @@ public class DidOperationEntity {
     public String getErrorMessage() { return errorMessage; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public String getClientId() { return clientId; }
 }

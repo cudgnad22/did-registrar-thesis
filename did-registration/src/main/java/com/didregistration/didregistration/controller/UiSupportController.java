@@ -1,5 +1,6 @@
 package com.didregistration.didregistration.controller;
 
+import com.didregistration.didregistration.config.ApiKeyFilter;
 import com.didregistration.didregistration.dto.api.ApiErrorResponse;
 import com.didregistration.didregistration.dto.api.OwnerInfoRequest;
 import com.didregistration.didregistration.entity.*;
@@ -57,7 +58,8 @@ public class UiSupportController {
 
     @PutMapping("/did-operations/{jobId}/owner")
     public ResponseEntity<?> saveOwner(@PathVariable String jobId, @RequestBody OwnerInfoRequest req) {
-        Optional<DidOperationEntity> found = didOperationRepository.findById(jobId);
+        Optional<DidOperationEntity> found = didOperationRepository.findById(jobId)
+                .filter(o -> ApiKeyFilter.ownedByCurrentClient(o.getClientId()));
         if (found.isEmpty()) return error(404, "NOT_FOUND", "Không tìm thấy thao tác: " + jobId);
         DidOperationEntity op = found.get();
         if (op.getOperationType() != OperationType.CREATE || op.getState() != DidOperationState.COMPLETED) {

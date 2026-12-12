@@ -3,10 +3,11 @@
 // MODE=evil: chèn khóa lạ #key-99 vào DID Document (Client phải từ chối ký).
 // MODE=wait: lần gọi thứ hai trả state=wait, giao dịch hoàn tất sau 4 giây.
 // MODE=evilsvc: lén thêm service #evil vào DID Document khi cập nhật (Client phải thấy và từ chối).
+// Internal Secret Mode (options.clientSecretMode = false): giống createInternal/updateInternal/deactivateInternal của Java.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
-import { randomUUID, createPublicKey, verify, createHash } from 'node:crypto';
+import { randomUUID, createPublicKey, verify, createHash, generateKeyPairSync, sign, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const STATIC = process.argv[2];
 const PORT = Number(process.env.PORT || 8085);
@@ -17,6 +18,8 @@ const ops = new Map();      // jobId -> operation record
 const labels = new Map();   // did -> label (bảng did của ứng dụng)
 const owners = new Map();   // did -> thông tin người sở hữu
 let height = 337000;
+const secrets = new Map();  // did -> { kid, priv, tokenHash } (Java: bảng did_secret, khóa mã hóa AES-GCM)
+const sha = (t) => createHash('sha256').update(t).digest('hex');
 
 const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
 const failed = (status, reason, description, did = null) => ({ status, body: { jobId: null, didState: { state: 'failed', did, reason, description }, didRegistrationMetadata: {}, didDocumentMetadata: {} } });
@@ -38,7 +41,8 @@ function normalizeDoc(input, did) {
   if (input.id && input.id !== did) throw new DifErr(400, 'invalidDidDocument', `didDocument.id (${input.id}) không trùng với DID ${did}`, did);
   const doc = { '@context': input['@context'] ?? ['https://www.w3.org/ns/did/v1'], id: did, controller: input.controller ?? [did] };
   doc.verificationMethod = (input.verificationMethod ?? []).map((vm) => ({ ...vm, id: abs(vm.id, did), controller: vm.controller ?? did }));
-  for (const rel of ['authentication', 'assertionMethod']) if (input[rel]) doc[rel] = input[rel].map((r) => abs(r, did));
+  for (const rel of ['authentication', 'assertionMethod', 'capabilityInvocation', 'capabilityDelegation', 'keyAgreement']) if (input[rel]) doc[rel] = input[rel].map((r) => abs(r, did));
+  for (const rel of ['authentication', 'assertionMethod', 'capabilityInvocation', 'capabilityDelegation', 'keyAgreement']) for (const r of doc[rel] ?? []) if (!doc.verificationMethod.some((v) => v.id === r)) throw new DifErr(400, 'invalidDidDocument', `${rel} chỉ được tham chiếu tới Verification Method có trong DID Document: ${r}`, did);
   if (Array.isArray(input.service) && input.service.length) {
     doc.service = input.service.map((s) => ({ ...s, id: abs(String(s.id ?? ''), did) }));
     const seen = new Set();
@@ -141,12 +145,142 @@ function continueJob(req, type) {
   return finished(op, false);
 }
 
+/* ------------------------------------------------------------------ Internal Secret Mode */
+// Giống DidRegistrarService: options.requestVerificationMethod = [{id?, type?, purpose[]}]; Registrar giữ nhiều khóa cho một DID
+const SIGNING = ['authentication', 'assertionMethod', 'capabilityInvocation', 'capabilityDelegation'];
+const ALLREL = [...SIGNING, 'keyAgreement'];
+const B58E = (buf) => { let n = BigInt('0x' + buf.toString('hex')); let out = ''; while (n > 0n) { out = B58[Number(n % 58n)] + out; n /= 58n; } for (const x of buf) { if (x) break; out = '1' + out; } return out; };
+function pubVm(did, kid, type, kp) {
+  const x = kp.publicKey.export({ format: 'jwk' }).x;
+  if (type === 'Ed25519VerificationKey2020') return { id: kid, type, controller: did, publicKeyMultibase: 'z' + B58E(Buffer.concat([Buffer.from([0xed, 0x01]), Buffer.from(x, 'base64url')])) };
+  return { id: kid, type: 'JsonWebKey2020', controller: did, publicKeyJwk: { kty: 'OKP', crv: 'Ed25519', x } };
+}
+const privVm = (did, t, kp) => ({ id: t.kid, type: t.type, controller: did, purpose: t.purpose, privateKeyJwk: kp.privateKey.export({ format: 'jwk' }) });
+const keyIdx = (id) => Number((String(id).match(/#key-(\d+)$/) || [])[1] || 0);
+function templates(o, did, taken0) {
+  const v = o.requestVerificationMethod; if (v === undefined) return [];
+  if (!Array.isArray(v)) throw new DifErr(400, 'invalidOptions', 'options.requestVerificationMethod phải là mảng Verification Method Template', did);
+  const taken = new Set(taken0); let next = Math.max(0, ...[...taken0].map(keyIdx)) + 1; const out = [];
+  for (const t of v) {
+    let kid;
+    if (t.id == null) { while (taken.has(`${did}#key-${next}`)) next++; kid = `${did}#key-${next++}`; }
+    else { kid = String(t.id).startsWith('#') ? did + t.id : String(t.id);
+      if (!kid.startsWith(did + '#') || !/^[A-Za-z0-9._~-]{1,64}$/.test(kid.slice(did.length + 1))) throw new DifErr(400, 'invalidOptions', `requestVerificationMethod: id phải có dạng #tên, nhận được: ${t.id}`, did); }
+    if (taken.has(kid)) throw new DifErr(400, 'invalidOptions', 'requestVerificationMethod: trùng id ' + kid, did);
+    taken.add(kid);
+    const type = t.type ?? 'JsonWebKey2020';
+    if (!['JsonWebKey2020', 'Ed25519VerificationKey2020'].includes(type)) throw new DifErr(400, 'invalidOptions', 'requestVerificationMethod: type không hỗ trợ: ' + type, did);
+    if (!Array.isArray(t.purpose) || !t.purpose.length) throw new DifErr(400, 'invalidOptions', kid + ': purpose phải là mảng quan hệ xác minh, không rỗng', did);
+    for (const p of t.purpose) {
+      if (p === 'keyAgreement') throw new DifErr(400, 'unsupportedPurpose', kid + ': keyAgreement dùng khóa trao đổi khóa (X25519), Registrar hiện chỉ sinh khóa ký Ed25519', did);
+      if (!SIGNING.includes(p)) throw new DifErr(400, 'invalidOptions', kid + ': purpose không hợp lệ: ' + p, did);
+    }
+    out.push({ kid, type, purpose: [...new Set(t.purpose)] });
+  }
+  return out;
+}
+function addGenerated(doc, did, gen) {
+  doc.verificationMethod = [...(doc.verificationMethod ?? [])];
+  for (const g of gen) { doc.verificationMethod.push(pubVm(did, g.t.kid, g.t.type, g.kp)); for (const r of g.t.purpose) doc[r] = [...(doc[r] ?? []), g.t.kid]; }
+}
+function authorize(did, secret) {
+  const st = secrets.get(did);
+  if (!st) throw new DifErr(400, 'noStoredKey', 'Registrar không giữ khóa của DID này (DID không tạo ở Internal Secret Mode với storeSecrets = true); hãy dùng Client-managed Secret Mode', did);
+  const t = secret?.managementToken;
+  const ok = typeof t === 'string' && t && timingSafeEqual(Buffer.from(sha(t)), Buffer.from(st.tokenHash));
+  if (!ok) throw new DifErr(403, 'unauthorized', 'Mã quản lý (secret.managementToken) không đúng hoặc bị thiếu', did);
+  return st;
+}
+/** Registrar tự ký đúng các khóa được yêu cầu rồi gửi; thiếu khóa thì thất bại (Client không ký lại được) */
+function signSubmit(r, available) {
+  const op = ops.get(r.body.jobId);
+  for (const kid of op.signers) {
+    if (!available.has(kid)) { op.state = 'FAILED'; throw new DifErr(400, 'keyNotHeld', `Internal Secret Mode: mạng yêu cầu chữ ký của ${kid} nhưng Registrar không giữ khóa này`, op.did); }
+    sign(null, op.bytes, available.get(kid));
+  }
+  commit(op);
+  return { op, res: finished(op, false) };
+}
+function internal(type, url, req) {
+  const o = req.options;
+  if (type === 'create') {
+    const method = url.searchParams.get('method') ?? req.method;
+    if (method !== 'cheqd') throw new DifErr(400, 'unsupportedMethod', 'Chỉ hỗ trợ DID Method cheqd (method=cheqd), nhận được: ' + method);
+    const store = o.storeSecrets ?? true, ret = o.returnSecrets ?? false;
+    if (!store && !ret) throw new DifErr(400, 'invalidOptions', 'storeSecrets = false và returnSecrets = false: khóa sinh ra không được lưu cũng không được trả về, DID sẽ mất quyền kiểm soát ngay khi tạo');
+    const input = { ...(req.didDocument ?? {}) };
+    for (const k of ['verificationMethod', ...ALLREL]) if ((input[k] ?? []).length) throw new DifErr(400, 'invalidDidDocument', `Internal Secret Mode: Registrar tự sinh khóa, didDocument gửi lên không được có ${k} (khai báo khóa trong options.requestVerificationMethod)`);
+    const did = req.did ?? input.id ?? PREFIX + randomUUID();
+    let tpls = templates(o, did, []);
+    if (!tpls.length) tpls = [{ kid: did + '#key-1', type: 'JsonWebKey2020', purpose: ['authentication', 'assertionMethod'] }];
+    if (!tpls.some((t) => t.purpose.includes('authentication'))) throw new DifErr(400, 'invalidOptions', 'Phải có ít nhất một khóa dùng cho authentication (khóa ký các thao tác trên DID)', did);
+    const gen = tpls.map((t) => ({ t, kp: generateKeyPairSync('ed25519') }));
+    addGenerated(input, did, gen);
+    const r = prepare('create', did, normalizeDoc(input, did), o.label);
+    const token = store ? randomBytes(32).toString('base64url') : null;
+    const keys = new Map(gen.map((g) => [g.t.kid, g.kp.privateKey]));
+    if (store) secrets.set(did, { keys, tokenHash: sha(token) });   // lưu TRƯỚC khi gửi
+    const { res } = signSubmit(r, keys);
+    const secret = {};
+    if (ret) secret.verificationMethod = gen.map((g) => privVm(did, g.t, g.kp));
+    if (store) secret.managementToken = token;
+    res.body.didState.secret = secret;
+    return res;
+  }
+  if (!req.did) throw new DifErr(400, 'invalidRequest', 'did là bắt buộc');
+  const did = req.did; const cur = ledger.get(did);
+  if (!cur) throw new DifErr(400, 'didNotFound', `${did} không tồn tại`, did);
+  if (cur.didDocumentMetadata.deactivated) throw new DifErr(400, 'didDeactivated', `DID đã bị vô hiệu hóa: ${did}`, did);
+  const st = authorize(did, req.secret);
+  if (type === 'update') {
+    const rotate = o.rotateKey === true;
+    const curIds = new Set((cur.didDocument.verificationMethod ?? []).map((v) => v.id));
+    const tpls = templates(o, did, curIds);
+    if (rotate && tpls.length) throw new DifErr(400, 'invalidOptions', 'Dùng rotateKey hoặc requestVerificationMethod, không dùng cả hai', did);
+    let input = Array.isArray(req.didDocument) ? req.didDocument[0] : req.didDocument;
+    if (!input && (rotate || tpls.length)) input = cur.didDocument;
+    if (!input || typeof input !== 'object') throw new DifErr(400, 'invalidDidDocument', 'setDidDocument: didDocument phải là mảng gồm đúng một DID Document mới (thêm khóa hoặc rotateKey thì có thể bỏ trống)', did);
+    input = JSON.parse(JSON.stringify(input));
+    if (rotate) { input.verificationMethod = []; for (const r of ALLREL) delete input[r];
+      tpls.push({ kid: `${did}#key-${Math.max(0, ...[...curIds].map(keyIdx)) + 1}`, type: 'JsonWebKey2020', purpose: ['authentication', 'assertionMethod'] }); }
+    const gen = tpls.map((t) => ({ t, kp: generateKeyPairSync('ed25519') }));
+    addGenerated(input, did, gen);
+    for (const r of ALLREL) if (Array.isArray(input[r]) && !input[r].length) delete input[r];
+    const next = normalizeDoc(input, did);
+    if ((next.keyAgreement ?? []).length) throw new DifErr(400, 'unsupportedPurpose', 'Internal Secret Mode chưa hỗ trợ keyAgreement (cần khóa X25519)', did);
+    const genIds = new Set(gen.map((g) => g.t.kid)); const kept = [];
+    for (const vm of next.verificationMethod) {
+      if (genIds.has(vm.id)) continue;
+      const old = (cur.didDocument.verificationMethod ?? []).find((v) => v.id === vm.id);
+      if (!st.keys.has(vm.id) || !old || JSON.stringify(keyJwk(old)) !== JSON.stringify(keyJwk(vm))) throw new DifErr(400, 'keyNotHeld', `Internal Secret Mode: ${vm.id} không phải khóa Registrar đang giữ cho DID này; thêm khóa mới bằng options.requestVerificationMethod`, did);
+      kept.push(vm.id);
+    }
+    if (!tpls.length && canon(cur.didDocument) === canon(next)) throw new DifErr(400, 'noChange', 'DID Document mới giống hệt bản hiện hành trên mạng, không có gì để cập nhật', did);
+    const available = new Map([...st.keys, ...gen.map((g) => [g.t.kid, g.kp.privateKey])]);
+    const { res } = signSubmit(prepare('update', did, next), available);
+    st.keys = new Map([...kept.map((k) => [k, st.keys.get(k)]), ...gen.map((g) => [g.t.kid, g.kp.privateKey])]);
+    if (o.returnSecrets === true && gen.length) res.body.didState.secret = { verificationMethod: gen.map((g) => privVm(did, g.t, g.kp)) };
+    return res;
+  }
+  if (req.didDocument) throw new DifErr(400, 'invalidRequest', 'deactivate: không được gửi didDocument', did);
+  const { res } = signSubmit(prepare('deactivate', did, null), st.keys);
+  secrets.delete(did);   // DID đã vô hiệu hóa vĩnh viễn: khóa không còn tác dụng
+  return res;
+}
+
 function registrar(path, url, req) {
   const type = path.split('/').pop();
   if (req.jobId) return continueJob(req, type);
   const o = req.options ?? {};
-  if (o.clientSecretMode !== undefined && o.clientSecretMode !== true) throw new DifErr(400, 'unsupportedSecretMode', 'Registrar chỉ hoạt động ở Client-managed Secret Mode');
+  if (o.clientSecretMode !== undefined && typeof o.clientSecretMode !== 'boolean') throw new DifErr(400, 'invalidOptions', 'options.clientSecretMode phải là true (Client-managed) hoặc false (Internal)');
+  if (o.requestVerificationMethod !== undefined && o.clientSecretMode !== false) throw new DifErr(400, 'invalidOptions', 'options.requestVerificationMethod chỉ dùng với Internal Secret Mode (options.clientSecretMode = false)');
+  for (const k of ['storeSecrets', 'returnSecrets', 'rotateKey']) {
+    if (o[k] === undefined) continue;
+    if (typeof o[k] !== 'boolean') throw new DifErr(400, 'invalidOptions', `options.${k} phải là true hoặc false`);
+    if (o.clientSecretMode !== false) throw new DifErr(400, 'invalidOptions', `options.${k} chỉ dùng với Internal Secret Mode (options.clientSecretMode = false)`);
+  }
   if (o.network !== undefined && o.network !== 'testnet') throw new DifErr(400, 'unsupportedNetwork', 'Chỉ hỗ trợ network = testnet');
+  if (o.clientSecretMode === false) return internal(type, url, req);
   if (type === 'create') {
     const method = url.searchParams.get('method') ?? req.method;
     if (method !== 'cheqd') throw new DifErr(400, 'unsupportedMethod', 'Chỉ hỗ trợ DID Method cheqd (method=cheqd), nhận được: ' + method);
@@ -223,14 +357,14 @@ http.createServer(async (req, res) => {
       owners.set(op.did, o); return json(res, 200, { did: op.did, owner: o });
     }
     if (p === '/1.0/methods') return json(res, 200, ['cheqd']);
-    if (p === '/1.0/properties') return json(res, 200, { cheqd: { network: ['testnet'], didFormat: 'did:cheqd:testnet:<uuid>', secretModes: ['clientSecretMode'], operations: ['create', 'update', 'deactivate'], didDocumentOperations: ['setDidDocument'], verificationMethodTypes: ['JsonWebKey2020'], keyTypes: ['Ed25519'], signingAlgorithm: 'EdDSA' } });
+    if (p === '/1.0/properties') return json(res, 200, { cheqd: { network: ['testnet'], didFormat: 'did:cheqd:testnet:<uuid>', secretModes: ['clientSecretMode', 'internalSecretMode'], operations: ['create', 'update', 'deactivate'], didDocumentOperations: ['setDidDocument'], verificationMethodTypes: ['JsonWebKey2020'], keyTypes: ['Ed25519'], signingAlgorithm: 'EdDSA' } });
     const dm = p.match(/^\/api\/v1\/dids\/(.+)\/details$/);
     if (req.method === 'GET' && dm) {   // giống DidRestController.details
       const did = decodeURIComponent(dm[1]); const r = ledger.get(did) ?? null;
       const operations = [...ops.values()].filter((o) => o.did === did).map((o) => ({ operationType: o.type.toUpperCase(), state: o.state, txHash: o.txHash ?? null, txHeight: o.txHeight ?? null, ledgerCode: null, createdAt: o.createdAt, updatedAt: o.updatedAt ?? null }));
       const app = labels.has(did) ? { label: labels.get(did), status: r?.didDocumentMetadata.deactivated ? 'DEACTIVATED' : 'ACTIVE', createdAt: r?.didDocumentMetadata.created, updatedAt: r?.didDocumentMetadata.updated ?? null } : null;
       if (!r && !app && !operations.length) return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Không tìm thấy DID trên mạng cheqd và trong ứng dụng: ' + did } });
-      return json(res, 200, { did, ledger: r, app, owner: owners.get(did) ?? null, operations });
+      return json(res, 200, { did, ledger: r, app, owner: owners.get(did) ?? null, operations, keyCustody: secrets.has(did) ? 'internal' : 'client' });
     }
     if (p.startsWith('/api/v1/dids/')) {
       const r = ledger.get(decodeURIComponent(p.slice('/api/v1/dids/'.length)));

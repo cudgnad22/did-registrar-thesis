@@ -2,12 +2,14 @@ package com.didregistration.didregistration.controller;
 
 import com.didregistration.didregistration.cheqd.CheqdModuleClient;
 import com.didregistration.didregistration.cheqd.CheqdModuleException;
+import com.didregistration.didregistration.config.ApiKeyFilter;
 import com.didregistration.didregistration.dto.api.OperationResultResponse;
 import com.didregistration.didregistration.entity.DidOperationEntity;
 import com.didregistration.didregistration.exception.ResourceNotFoundException;
 import com.didregistration.didregistration.repository.DidOperationRepository;
 import com.didregistration.didregistration.repository.DidOwnerRepository;
 import com.didregistration.didregistration.repository.DidRepository;
+import com.didregistration.didregistration.repository.DidSecretRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.JsonNode;
@@ -27,19 +29,23 @@ public class DidRestController {
     private final DidOperationRepository didOperationRepository;
     private final DidRepository didRepository;
     private final DidOwnerRepository didOwnerRepository;
+    private final DidSecretRepository didSecretRepository;
     private final CheqdModuleClient cheqdModuleClient;
 
     public DidRestController(DidOperationRepository didOperationRepository, DidRepository didRepository,
-                             DidOwnerRepository didOwnerRepository, CheqdModuleClient cheqdModuleClient) {
+                             DidOwnerRepository didOwnerRepository, DidSecretRepository didSecretRepository,
+                             CheqdModuleClient cheqdModuleClient) {
         this.didOperationRepository = didOperationRepository;
         this.didRepository = didRepository;
         this.didOwnerRepository = didOwnerRepository;
+        this.didSecretRepository = didSecretRepository;
         this.cheqdModuleClient = cheqdModuleClient;
     }
 
     @GetMapping("/did-operations/{operationId}")
     public ResponseEntity<OperationResultResponse> getOperation(@PathVariable String operationId) {
         DidOperationEntity op = didOperationRepository.findById(operationId)
+                .filter(o -> ApiKeyFilter.ownedByCurrentClient(o.getClientId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thao tác: " + operationId));
         return ResponseEntity.ok(new OperationResultResponse(
                 op.getId(), op.getOperationType(), op.getState(), op.getTargetDid(),
@@ -104,6 +110,8 @@ public class DidRestController {
             history.add(m);
         }
         body.put("operations", history);
+        // Ai giữ khóa: "internal" = Registrar giữ (Internal Secret Mode, cần mã quản lý); "client" = Client tự ký
+        body.put("keyCustody", didSecretRepository.existsById(did) ? "internal" : "client");
 
         if (ledger == null && app.isEmpty() && history.isEmpty() && !body.containsKey("ledgerError")) {
             throw new ResourceNotFoundException("Không tìm thấy DID trên mạng cheqd và trong ứng dụng: " + did);

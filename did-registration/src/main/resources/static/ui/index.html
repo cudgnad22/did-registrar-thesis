@@ -24,6 +24,11 @@
     .app-nav .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 20px; height: 52px; }
     .app-nav .brand { font-size: 19px; font-weight: 600; color: #fff; text-decoration: none; }
     .app-nav .sub { color: rgba(255,255,255,.6); font-size: 13px; }
+    .app-nav .apikey { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.75); }
+    .app-nav .apikey input { width: 220px; padding: 5px 8px; border-radius: 4px; border: 1px solid #6c757d; background: #343a40; color: #fff; font-size: 13px; }
+    .app-nav .apikey input.need { border-color: #dc3545; box-shadow: 0 0 0 2px rgba(220,53,69,.4); }
+    .app-nav .apikey .state { min-width: 74px; }
+    @media (max-width: 720px) { .app-nav .sub { display: none; } .app-nav .apikey input { width: 140px; } }
 
     .page { max-width: 1400px; margin: 0 auto; padding: 16px 16px 48px; }
     .seg { background: var(--seg); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 14px; }
@@ -72,6 +77,10 @@
     .note.ok { background: var(--ok-bg); border-left: 4px solid var(--ok); }
     .note.bad { background: var(--bad-bg); border-left: 4px solid var(--danger); }
     .note.warn { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+    .secretval { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+    .secretval code { word-break: break-all; font-family: var(--mono); background: #fff; padding: 4px 6px; border-radius: 3px; }
+    .ichecks label { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 4px 0; cursor: pointer; }
+    .internal { margin-bottom: 10px; }
     .kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 3px 12px; font-size: 13px; }
     .kv > div:nth-child(odd) { color: var(--muted); font-weight: 600; } .kv .m { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
     .confirm-box { display: flex; gap: 8px; align-items: flex-start; background: var(--bad-bg); border: 1px solid var(--danger); border-radius: 4px; padding: 9px 12px; font-size: 13px; margin-top: 10px; }
@@ -114,6 +123,7 @@
     .badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; color: #fff; }
     .badge.ACTIVE { background: var(--ok); } .badge.DEACTIVATED { background: var(--danger); } .badge.PENDING { background: var(--warn); color: #333; }
     .foot { font-size: 12.5px; color: var(--muted); padding: 10px 18px; }
+    .foot:empty { display: none; }
     @media (max-width: 900px) {
       .fields { grid-template-columns: minmax(0, 1fr); } .fields.two { grid-template-columns: minmax(0, 1fr); }
       .op .bar input { width: 100%; }
@@ -131,14 +141,13 @@
     .modes label.on { border-color: var(--primary); background: var(--info-bg); }
     .modes label.off { opacity: .55; cursor: not-allowed; }
     .modes label small { display: block; color: var(--muted); font-size: 12px; }
-    .wallet { border: 1px dashed var(--line); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
     .commit { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; font-size: 13px; background: #fafbfc; }
     .commit.danger { background: var(--bad-bg); border-color: var(--danger); }
     .execbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; background: #f7f8fa; border-bottom: 1px solid var(--line); }
     .execbar .btn[data-act="exec"] { font-size: 14px; padding: 10px 22px; min-width: 260px; }
     .execbar .why { font-size: 12.5px; color: var(--muted); }
     /* Khung "thao tác đang dở" (tham khảo khung Ongoing Create của godiddy) */
-    .ongoing { margin: 0; border-bottom: 1px solid var(--line); background: #eef5fc; padding: 12px 18px; }
+    .ongoing { margin: 0; border-top: 1px solid var(--line); background: #eef5fc; padding: 12px 18px; }
     .ongoing .top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .ongoing .top b { font-size: 14px; }
     .ongoing .top .right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -149,12 +158,23 @@
     .locked textarea, .locked input:not([type=checkbox]):not([type=radio]) { background: #f3f4f6 !important; color: #555; }
     textarea.filled { border-color: var(--ok); box-shadow: 0 0 0 2px rgba(33,186,69,.15); }
     table.svc td { padding: 3px 4px; }
+    h5.subh { margin: 10px 0 0; font-size: 13px; } h5.subh:first-child { margin-top: 0; }
+    h5.subh small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
     table.svc input { font: 12.5px var(--mono); width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 3px; }
     ul.chg { margin: 4px 0 0; padding-left: 18px; font-family: var(--mono); font-size: 12px; }
     table.hist { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
     table.hist th, table.hist td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
     table.hist th { background: #f7f8fa; font-size: 11px; text-transform: uppercase; }
     table.hist td.m { font-family: var(--mono); font-size: 11.5px; }
+    table.ikeys th { text-transform: none; font-size: 11.5px; vertical-align: bottom; }
+    table.ikeys th small { display: block; font-weight: 400; color: var(--muted); font-size: 10.5px; line-height: 1.25; }
+    table.ikeys td.c { text-align: center; }
+    table.ikeys td input[type=text] { font: 12.5px var(--mono); width: 100%; min-width: 80px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; }
+    table.ikeys td select { font-size: 12px; padding: 3px; max-width: 190px; }
+    table.ikeys td input[data-ik="pub"] { min-width: 240px; }
+    table.ikeys td small { display: block; color: var(--muted); font-size: 11px; }
+    table.ikeys tr.new td { background: #f3f9f3; }
+    .ikwrap { overflow-x: auto; }
     .dates { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 13px; }
     .dates div b { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); }
   </style>
@@ -164,6 +184,10 @@
   <div class="wrap">
     <a class="brand" href="/ui/create">DID Registrar</a>
     <span class="sub">did:cheqd · DIF DID Registration</span>
+    <label class="apikey" title="API key do đơn vị vận hành Registrar cấp. Chỉ giữ trong phiên của tab này (sessionStorage), đóng tab là mất.">
+      API key <input type="password" id="apiKey" placeholder="Bearer token do Registrar cấp" autocomplete="off" spellcheck="false">
+      <span class="state" id="apiKeyState"></span>
+    </label>
   </div>
 </header>
 
@@ -194,6 +218,7 @@ const pretty = (v) => JSON.stringify(v, null, 2);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* bỏ qua */ } },
 };
 function hl(value) {
   const json = typeof value === 'string' ? value : pretty(value);
@@ -233,16 +258,60 @@ const keyLabel = (vm) => `${frag(vm.id)}${vm.type && vm.type !== 'JsonWebKey2020
 const OPS = ['create', 'update', 'deactivate'];
 const ENDPOINT = { create: '/1.0/create?method=cheqd', update: '/1.0/update', deactivate: '/1.0/deactivate' };
 const TITLE = { create: 'Tạo DID', update: 'Cập nhật DID', deactivate: 'Vô hiệu hóa DID' };
+const COMMIT = {
+  client: {
+    create: 'Tôi cam đoan thông tin tôi đưa ra là đúng và tôi là người giữ khóa bí mật tương ứng với khóa công khai trong DID Document.',
+    update: 'Tôi cam đoan thông tin tôi đưa ra là đúng và tôi là người giữ khóa bí mật tương ứng với khóa công khai trong DID Document.',
+    deactivate: 'Tôi cam đoan là người kiểm soát DID này và hiểu DID sẽ bị <b>vô hiệu hóa vĩnh viễn</b>, không thể cập nhật hay kích hoạt lại.',
+  },
+  internal: {
+    create: 'Tôi cam đoan thông tin tôi đưa ra là đúng và đồng ý để Registrar sinh khóa bí mật và ký thay tôi cho DID này.',
+    update: 'Tôi cam đoan là người được cấp mã quản lý của DID này và đồng ý để Registrar ký thay tôi bằng khóa nó đang giữ.',
+    deactivate: 'Tôi cam đoan là người được cấp mã quản lý của DID này và hiểu DID sẽ bị <b>vô hiệu hóa vĩnh viễn</b> ngay khi bấm nút: Registrar ký thay và gửi lên mạng, không còn bước xác nhận nào khác.',
+  },
+};
+const FOOT = {
+  client: () => '',
+  internal: (op) => `Internal Secret Mode: chỉ một lần gọi <code>POST ${esc(ENDPOINT[op])}</code> với <code>options.clientSecretMode = false</code>;
+        Registrar tự ký và trả ngay <code>state = finished</code> (hoặc <code>failed</code>)${op === 'create' ? '' : ', quyền dùng khóa được xác thực bằng <code>secret.managementToken</code>'}.`,
+};
 const DATE_LABEL = { create: 'Ngày tạo', update: 'Ngày cập nhật', deactivate: 'Ngày vô hiệu hóa' };
+
+/* ===================================================================== API key */
+/* API key do đơn vị vận hành Registrar cấp, người dùng tự nhập; không viết cứng trong mã trang.
+   Chỉ lưu trong sessionStorage của tab (mất khi đóng tab) và không bao giờ in ra nhật ký hay lệnh curl. */
+const API_KEY_SLOT = 'registrar.apiKey';
+const apiKey = {
+  get() { try { return sessionStorage.getItem(API_KEY_SLOT) || ''; } catch { return document.getElementById('apiKey')?.value.trim() || ''; } },
+  set(v) { try { v ? sessionStorage.setItem(API_KEY_SLOT, v) : sessionStorage.removeItem(API_KEY_SLOT); } catch { /* chỉ giữ trong ô nhập */ } },
+};
+// cùng danh sách đường dẫn được ApiKeyFilter bảo vệ ở phía Registrar
+const needsApiKey = (url) => { const p = new URL(url, location.origin).pathname; return /^\/1\.0\/(create|update|deactivate)$/.test(p) || p.startsWith('/api/v1/'); };
+function showApiKeyState(missingOrRejected) {
+  const input = document.getElementById('apiKey'), st = document.getElementById('apiKeyState');
+  if (!input || !st) return;
+  input.classList.toggle('need', !!missingOrRejected);
+  st.textContent = missingOrRejected ? (apiKey.get() ? 'bị từ chối' : 'chưa nhập') : (apiKey.get() ? 'đã nhập' : '');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('apiKey');
+  if (!input) return;
+  input.value = apiKey.get();
+  showApiKeyState(false);
+  input.addEventListener('change', () => { apiKey.set(input.value.trim()); showApiKeyState(false); });
+});
 
 /* ===================================================================== HTTP */
 async function http(method, url, body, headers = {}) {
   const t0 = performance.now();
-  const ex = { method, url, request: body, status: 0, response: null, error: null, ms: 0 };
+  const ex = { method, url, request: body, status: 0, response: null, error: null, ms: 0, auth: false };
+  const key = needsApiKey(url) ? apiKey.get() : '';
+  if (key) { headers = { ...headers, Authorization: `Bearer ${key}` }; ex.auth = true; }
   try {
     const res = await fetch(url, { method, headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body !== undefined ? JSON.stringify(body) : undefined });
     ex.status = res.status;
+    if (res.status === 401) showApiKeyState(true);
     const text = await res.text();
     try { ex.response = text ? JSON.parse(text) : null; } catch { ex.response = text; }
   } catch (e) { ex.error = String(e.message || e); }
@@ -252,54 +321,58 @@ async function http(method, url, body, headers = {}) {
 const absUrl = (u) => new URL(u, location.origin).href;
 function curl(ex) {
   let c = `curl -X '${ex.method}' \\\n  '${absUrl(ex.url)}' \\\n  -H 'accept: application/json'`;
+  if (ex.auth || needsApiKey(ex.url)) c += ` \\\n  -H 'Authorization: Bearer <API_KEY>'`; // không in khóa thật
   if (ex.request !== undefined) c += ` \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(ex.request)}'`;
   return c;
 }
 
 /* ===================================================================== dựng các khối thao tác */
-/* Bộ ký phía Client chạy tách khỏi trang này (did-cli trên máy người dùng): trang chỉ nhận khóa công khai và chữ ký do người dùng dán vào. */
+/* Client-managed: người dùng tự ký trên máy của mình (ví dụ OpenSSL); trang chỉ nhận khóa công khai và chữ ký do người dùng dán vào. */
 function panelHtml(op) {
   // 1. DID
   const g1 = op === 'create' ? `
-      <div class="grp"><h4><span class="num">1</span> DID <span class="hint">Registrar sinh DID mới khi dựng DID Document (bước 3)</span></h4>
-        <div class="lookup"><input type="text" data-f="newDid" readonly placeholder="did:cheqd:testnet:<uuid> (sẽ có sau khi dựng DID Document)"></div>
+      <div class="grp lockable"><h4><span class="num">1</span> DID</h4>
+        <div class="lookup"><input type="text" data-f="newDid" placeholder="ví dụ: did:cheqd:testnet:f3be7609-cce9-4953-913a-f98d99506015 (để trống thì tự sinh)" autocomplete="off" spellcheck="false"></div>
+        <div class="pdesc" data-out="didhint" style="margin:6px 0 0"></div>
       </div>` : `
-      <div class="grp lockable"><h4><span class="num">1</span> DID <span class="hint">nhập DID của bạn hoặc chọn trong danh sách, rồi tra cứu trên mạng cheqd và trong ứng dụng</span></h4>
+      <div class="grp lockable"><h4><span class="num">1</span> DID</h4>
         <div class="lookup">
           <input type="text" data-f="did" list="dl-dids" placeholder="did:cheqd:testnet:<uuid>" autocomplete="off">
           <button class="btn primary" data-act="lookup">Tra cứu</button>
         </div>
-        <div class="pdesc">Danh sách gợi ý gồm các DID do ứng dụng này tạo. Xem DID trong kho khóa của bạn bằng <code>did-cli keys</code>.</div>
         <div data-out="details"></div>
       </div>`;
   // 2. Thông tin chủ thể
   const g2 = op === 'create' ? `
-      <div class="grp lockable"><h4><span class="num">2</span> Thông tin chủ thể <span class="hint">chỉ lưu tại ứng dụng, không ghi lên mạng</span></h4>
+      <div class="grp lockable"><h4><span class="num">2</span> Thông tin chủ thể</h4>
         <div class="fields">
           <div class="f"><label>Nhãn DID (label)</label><input type="text" data-f="label" placeholder="ví dụ: demo"></div>
           <div class="f"><label>Họ tên</label><input type="text" data-f="fullName" placeholder="Họ và tên người sở hữu"></div>
           <div class="f"><label>Tổ chức</label><input type="text" data-f="organization" placeholder="Đơn vị"></div>
           <div class="f"><label>Email</label><input type="email" data-f="email" placeholder="email@example.com"></div>
         </div>
-        <div class="pdesc">DID Document trên mạng là công khai và không xóa được, nên thông tin cá nhân không được đưa vào DID Document.</div>
       </div>` : `
-      <div class="grp"><h4><span class="num">2</span> Thông tin chủ thể <span class="hint">đọc từ ứng dụng sau khi tra cứu DID</span></h4>
+      <div class="grp"><h4><span class="num">2</span> Thông tin chủ thể</h4>
         <div data-out="owner" class="pdesc">Chưa tra cứu DID.</div>
       </div>`;
   // 3. DID Document
   const g3 = op === 'deactivate' ? `
-      <div class="grp"><h4><span class="num">3</span> DID Document hiện hành <span class="hint">chỉ để xem, không gửi đi</span></h4>
+      <div class="grp"><h4><span class="num">3</span> DID Document hiện hành</h4>
         <div data-out="keynote"></div>
         <textarea class="doc" data-f="currentDoc" readonly placeholder="Tra cứu DID để xem DID Document hiện hành trên mạng"></textarea>
       </div>` : `
-      <div class="grp lockable"><h4><span class="num">3</span> DID Document ${op === 'update' ? '<span class="hint" data-out="g3hint"></span>' : ''}</h4>
+      <div class="grp lockable"><h4><span class="num">3</span> DID Document</h4>
         ${op === 'update' ? `<div class="modes" data-out="umodes">
           <label class="on"><input type="radio" name="umode" data-f="umode" value="key" checked>
-            <span><b>Thay khóa</b><small>Khóa mới thay toàn bộ khóa hiện hành; service giữ nguyên</small></span></label>
-          <label><input type="radio" name="umode" data-f="umode" value="service">
-            <span><b>Sửa service</b><small>Giữ nguyên khóa; thêm, sửa hoặc gỡ service</small></span></label>
+            <span><b>Cập nhật khóa</b><small>Khóa và quan hệ xác minh; thông tin khác giữ nguyên</small></span></label>
+          <label><input type="radio" name="umode" data-f="umode" value="info">
+            <span><b>Cập nhật thông tin khác</b><small>alsoKnownAs, service; giữ nguyên khóa</small></span></label>
         </div>
         <div class="hidden" data-out="svcbox" style="margin-bottom:8px">
+          <h5 class="subh">alsoKnownAs <small>tên gọi khác của chủ thể DID: tên miền, hồ sơ, DID khác… (mỗi dòng một URI)</small></h5>
+          <table class="hist svc"><thead><tr><th>URI</th><th style="width:60px"></th></tr></thead><tbody data-out="akarows"></tbody></table>
+          <div style="margin-top:6px"><button class="btn basic sm" data-act="aka-add">+ Thêm alsoKnownAs</button></div>
+          <h5 class="subh">service <small>điểm dịch vụ công khai của DID</small></h5>
           <table class="hist svc"><thead><tr><th style="width:22%">Tên (id = DID#tên)</th><th style="width:22%">Type</th><th>Service endpoint (nhiều giá trị ngăn bằng dấu phẩy)</th><th style="width:60px"></th></tr></thead>
             <tbody data-out="svcrows"></tbody></table>
           <div style="margin-top:6px;display:flex;gap:8px">
@@ -308,43 +381,57 @@ function panelHtml(op) {
           <div class="pdesc">Type gợi ý: <code>LinkedDomains</code>, <code>DIDCommMessaging</code> (đăng ký trong W3C DID Specification Registries);
             <code>LinkedResource</code> (ví dụ riêng của cheqd). Ô Type vẫn nhận giá trị khác.</div>
         </div>` : ''}
-        <div class="fields two" style="margin-bottom:8px" data-out="keyrow">
-          <div class="f"><label>Khóa công khai${op === 'update' ? ' mới' : ''} (JWK hoặc 64 ký tự hex, lấy bằng did-cli keygen)</label><input type="text" data-f="publicKey" placeholder='{"kty":"OKP","crv":"Ed25519","x":"..."} hoặc 64 ký tự hex'></div>
-          <div class="f" style="align-self:end"><button class="btn basic" data-act="template">Dựng DID Document (GET /1.0/did-document)</button></div>
-        </div>
         ${op === 'create' ? `<div class="upload" data-out="upload">
-          <b style="font-size:12px">HOẶC TỰ SOẠN</b>
-          <label class="btn basic sm" for="docfile-create">Tải DID Document từ tệp (.json, .txt)</label>
-          <input type="file" id="docfile-create" data-f="docfile" accept=".json,.jsonld,.txt,application/json,application/ld+json,text/plain" hidden>
-          <span class="pdesc" style="margin:0">hoặc kéo thả tệp vào đây. Tệp chỉ được đọc trong trình duyệt. Khóa: Ed25519 kiểu <code>JsonWebKey2020</code> hoặc <code>Ed25519VerificationKey2020</code>, của bộ ký phía Client (ví dụ <code>did-cli keygen</code>).</span>
+          <label class="btn basic sm" for="docfile-${op}">Tải DID Document từ tệp (.json, .txt)</label>
+          <input type="file" id="docfile-${op}" data-f="docfile" accept=".json,.jsonld,.txt,application/json,application/ld+json,text/plain" hidden>
         </div>` : ''}
         <div data-out="keynote"></div>
-        <div class="f" style="margin-top:8px"><label>DID DOCUMENT</label>
-          <textarea class="doc" data-f="didDocument" placeholder="${op === 'create' ? 'Nhập khóa công khai rồi bấm “Dựng DID Document”, hoặc tải tệp DID Document tự soạn, hoặc dán JSON vào đây' : 'Nhập khóa công khai rồi bấm “Dựng DID Document” để Registrar dựng DID Document từ khóa công khai'}"></textarea></div>
-        <div style="margin-top:6px"><button class="btn basic sm" data-act="validate">Kiểm tra DID và DID Document</button> <span data-out="validate"></span></div>
+        <div class="hidden" data-out="inote"></div>
+        <div class="hidden" data-out="ikeys">
+          <div class="ikwrap"><table class="hist ikeys"><thead><tr>
+            <th>Khóa</th><th>Khóa công khai</th><th>Kiểu</th>
+            <th>authentication<small>Chứng minh quyền điều khiển DID; ký cập nhật, vô hiệu hóa</small></th>
+            <th>assertionMethod<small>Ký chứng chỉ, tuyên bố (VC)</small></th>
+            <th>capabilityInvocation<small>Dùng quyền truy cập được cấp</small></th>
+            <th>capabilityDelegation<small>Ủy quyền cho bên khác</small></th>
+            <th></th></tr></thead><tbody data-out="ikrows"></tbody></table></div>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn basic sm" data-act="ik-add" data-out="ikaddlbl">+ Sinh khóa</button>
+            <button class="btn basic sm" data-act="ik-wallet" data-out="ikwalletbtn" title="Ví did-wallet phải đang chạy lệnh serve trên máy này">Lấy khóa từ ví</button>
+            ${op === 'update' ? '<button class="btn basic sm" data-act="ik-reset">Khôi phục như bản trên mạng</button>' : ''}</div>
+          <div class="pdesc" data-out="ikwallet" style="margin:6px 0 0"></div>
+          <div data-out="iksum"></div>
+        </div>
+        <div class="f" style="margin-top:8px" data-out="docfield"><label>DID DOCUMENT</label>
+          <textarea class="doc" data-f="didDocument" placeholder="${op === 'create' ? 'Thêm khóa vào bảng ở trên, hoặc tải tệp DID Document, hoặc dán JSON vào đây' : 'Thêm, gỡ khóa hoặc đổi quan hệ xác minh ở bảng trên'}"></textarea></div>
+        <div style="margin-top:6px" data-out="validrow"><button class="btn basic sm" data-act="validate">Kiểm tra DID và DID Document</button> <span data-out="validate"></span></div>
       </div>`;
   // 4. Options, chế độ quản lý khóa, secret
   const g4 = `
-      <div class="grp"><h4><span class="num">4</span> Options <span class="hint">chế độ quản lý khóa${op === 'update' ? ', didDocumentOperation = ["setDidDocument"]' : ''}</span></h4>
+      <div class="grp"><h4><span class="num">4</span> Options</h4>
         <div class="modes lockable" data-out="modes">
           <label class="on"><input type="radio" name="keymode-${op}" data-f="keymode" value="client" checked>
             <span><b>Client-managed Secret</b><small>Người dùng tự ký; <code>clientSecretMode = true</code>, chữ ký gửi trong <code>secret</code></small></span></label>
-          <label><input type="radio" name="keymode-${op}" data-f="keymode" value="external">
-            <span><b>Ví ngoài (External Secret)</b><small>Registrar nhờ ví ngoài ký; <code>clientSecretMode</code> để trống</small></span></label>
-          <label class="off" title="Ứng dụng không cho Registrar giữ khóa bí mật"><input type="radio" name="keymode-${op}" value="internal" disabled>
-            <span><b>Internal Secret</b><small>Registrar tự sinh và giữ khóa. Không hỗ trợ</small></span></label>
+          <label><input type="radio" name="keymode-${op}" data-f="keymode" value="internal">
+            <span><b>Internal Secret</b><small>${op === 'create' ? 'Registrar tự sinh khóa, giữ khóa và tự ký' : 'Registrar ký bằng khóa nó đang giữ, xác thực bằng mã quản lý'}; <code>clientSecretMode = false</code>, một lần gọi</small></span></label>
+          <label class="off" title="Chưa hỗ trợ: hướng phát triển (hệ thống bên ngoài như KMS/HSM)"><input type="radio" name="keymode-${op}" data-f="keymode" value="external" disabled>
+            <span><b>External Secret</b><small>Registrar nhờ hệ thống bên ngoài (KMS/HSM) ký; <code>clientSecretMode</code> để trống. Chưa hỗ trợ</small></span></label>
         </div>
-        <div class="wallet hidden" data-out="wallet">
-          <div class="fields two">
-            <div class="f"><label>Địa chỉ ví ngoài</label><input type="text" data-f="walletUrl" placeholder="ví dụ: http://127.0.0.1:8200 (HashiCorp Vault)" disabled></div>
-            <div class="f" style="align-self:end"><button class="btn basic" data-act="wallet" disabled>Kết nối ví ngoài</button></div>
-          </div>
-          <div class="note warn">Chế độ ví ngoài đang được phát triển: Registrar hiện mới hỗ trợ Client-managed Secret, nên chưa thực hiện được thao tác ở chế độ này.</div>
+        <div class="internal hidden lockable" data-out="internal">
+          ${op === 'create' ? `<div class="ichecks">
+            <label><input type="checkbox" data-f="storeSecrets" checked><span><code>storeSecrets</code>: Registrar giữ khóa bí mật (mã hóa AES-256-GCM) để cập nhật, vô hiệu hóa về sau; trả về <b>mã quản lý</b> một lần.</span></label>
+            <label><input type="checkbox" data-f="returnSecrets"><span><code>returnSecrets</code>: trả khóa bí mật (<code>privateKeyJwk</code>) đúng một lần trong kết quả, để tự lưu giữ.</span></label>
+          </div>` : ''}
+          ${op === 'update' ? `<div class="ichecks" data-out="retrow">
+            <label><input type="checkbox" data-f="returnSecrets"><span><code>returnSecrets</code>: trả khóa bí mật mới (<code>privateKeyJwk</code>) đúng một lần sau khi thay khóa.</span></label>
+          </div>` : ''}
+          ${op !== 'create' ? `<div class="f"><label>Mã quản lý (secret.managementToken)</label>
+            <input type="text" data-f="mgmtToken" placeholder="mã quản lý nhận được khi tạo DID ở chế độ Internal Secret" autocomplete="off" spellcheck="false">
+            <div class="pdesc" data-out="tokenHint"></div></div>` : ''}
         </div>
         <div class="fields two">
           <div class="f lockable"><label>OPTIONS</label><textarea data-f="options"></textarea></div>
           <div class="f" data-out="secretBox"><label>SECRET</label><textarea data-f="secret" placeholder="{ }"></textarea>
-            <div class="pdesc">Lần gọi thứ nhất để trống. Lần gọi thứ hai chứa <code>signingResponse</code>: chữ ký của từng <code>signingRequest</code>, không có khóa bí mật.</div>
             <div data-out="secretCheck"></div></div>
         </div>
       </div>`;
@@ -352,20 +439,17 @@ function panelHtml(op) {
   const g5 = `
       <div class="grp lockable"><h4><span class="num">5</span> Cam đoan</h4>
         <label class="commit ${op === 'deactivate' ? 'danger' : ''}"><input type="checkbox" data-f="commit">
-          <span>${op === 'deactivate'
-            ? 'Tôi cam đoan là người kiểm soát DID này và hiểu DID sẽ bị <b>vô hiệu hóa vĩnh viễn</b>, không thể cập nhật hay kích hoạt lại. Lệnh did-cli sign sẽ hỏi xác nhận thêm một lần trên máy của tôi.'
-            : 'Tôi cam đoan thông tin tôi đưa ra là đúng và tôi là người giữ khóa bí mật tương ứng với khóa công khai trong DID Document.'}</span></label>
+          <span data-out="committext">${COMMIT.client[op]}</span></label>
       </div>`;
   return `
     <div class="seg op" id="op-${op}" data-op="${op}">
-      <div class="bar">
+      <div class="bar hidden">
         <b>${esc(TITLE[op])}</b> <code>POST ${esc(ENDPOINT[op])}</code>
         <span class="sep"></span>
         <label>Job ID:</label><input type="text" data-f="jobId" list="dl-jobs" placeholder="tiếp tục một thao tác đang dở">
         <button class="btn basic" data-act="check">Check State</button>
         <button class="btn dark" data-act="clear">Clear</button>
       </div>
-      <div class="ongoing hidden" data-out="ongoing"></div>
       ${g1}${g2}${g3}${g4}${g5}
       <div class="execbar">
         <button class="btn ${op === 'deactivate' ? 'danger' : 'primary'}" data-act="exec" disabled>${op} → did:cheqd</button>
@@ -383,8 +467,8 @@ function panelHtml(op) {
       <div class="rpane hidden" data-pane="regMeta"><div class="pdesc">Chưa có kết quả.</div></div>
       <div class="rpane hidden" data-pane="docMeta"><div class="pdesc">Chưa có kết quả.</div></div>
       <div class="rpane hidden" data-pane="log"><div class="pdesc">Chưa có lần gọi nào.</div></div>
-      <div class="foot">Mỗi thao tác gồm hai lần gọi tới cùng điểm cuối <code>POST ${esc(ENDPOINT[op])}</code>:
-        lần thứ nhất nhận <code>jobId</code> và yêu cầu ký, lần thứ hai gửi <code>jobId</code> kèm <code>secret.signingResponse</code>.</div>
+      <div class="ongoing hidden" data-out="ongoing"><div data-out="ongoingInfo"></div></div>
+      <div class="foot" data-out="foot">${FOOT.client(op)}</div>
     </div>`;
 }
 function didsPanelHtml() {
@@ -418,21 +502,414 @@ function readJson(op, name, fallback) {
   if (!v) return fallback;
   try { return JSON.parse(v); } catch { throw new Error(`Ô ${name.toUpperCase()} không phải JSON hợp lệ`); }
 }
-/** OPTIONS đi theo chế độ quản lý khóa: Client-managed -> clientSecretMode = true; ví ngoài -> bỏ trống */
+/** Registrar tự sinh khóa (Internal: tạo DID, hoặc cập nhật kiểu thay khóa) nên không cần nhập DID Document */
+const autoKey = (op) => keyMode(op) === 'internal' && (op === 'create' || (op === 'update' && umode(op) === 'key'));
+const needsDoc = (op) => op !== 'deactivate' && !autoKey(op);
+/** OPTIONS đi theo chế độ quản lý khóa: Client-managed -> clientSecretMode = true; Internal -> false (+ storeSecrets,
+ *  returnSecrets, rotateKey); External (chưa hỗ trợ) -> bỏ trống */
 function setOptions(op) {
   let o = {};
   try { o = JSON.parse(f(op, 'options').value || '{}'); } catch { /* giữ mặc định */ }
   o = { network: 'testnet', ...o };
-  if (keyMode(op) === 'client') o.clientSecretMode = true; else delete o.clientSecretMode;
+  for (const k of ['clientSecretMode', 'storeSecrets', 'returnSecrets', 'rotateKey', 'requestVerificationMethod']) delete o[k];
+  const m = keyMode(op);
+  if (m === 'client') o.clientSecretMode = true;
+  if (m === 'internal') {
+    o.clientSecretMode = false;
+    if (op === 'create') { o.storeSecrets = f(op, 'storeSecrets').checked; o.returnSecrets = f(op, 'returnSecrets').checked; }
+    if (op === 'update' && umode(op) === 'key' && f(op, 'returnSecrets').checked) o.returnSecrets = true;
+    if (autoKey(op) && state[op].ik && ikNew(op).length) o.requestVerificationMethod = ikTemplates(op);
+  }
   if (op === 'create') { const label = f(op, 'label').value.trim(); if (label) o.label = label; else delete o.label; }
   f(op, 'options').value = pretty(o);
 }
 function applyKeyMode(op) {
-  const m = keyMode(op);
+  const m = keyMode(op); const internal = m === 'internal';
   $$('[data-out="modes"] label', root(op)).forEach((l) => { const r = $('input', l); l.classList.toggle('on', r.checked); });
-  out(op, 'wallet').classList.toggle('hidden', m !== 'external');
   out(op, 'secretBox').classList.toggle('hidden', m !== 'client');
+  out(op, 'internal').classList.toggle('hidden', !internal);
+  if (out(op, 'retrow')) out(op, 'retrow').classList.toggle('hidden', umode(op) !== 'key');
+  out(op, 'committext').innerHTML = COMMIT[internal ? 'internal' : 'client'][op];
+  out(op, 'foot').innerHTML = FOOT[internal ? 'internal' : 'client'](op);
+  applyDocArea(op); renderTokenHint(op);
   setOptions(op); updateExec(op);
+}
+/** Nhóm 3 theo chế độ: Internal tạo DID / thay khóa thì Registrar tự sinh khóa, ẩn ô khóa công khai và DID Document */
+function applyDocArea(op) {
+  if (op === 'deactivate') return;
+  const auto = autoKey(op); const table = tableOn(op); const client = keyMode(op) !== 'internal';
+  out(op, 'upload')?.classList.toggle('hidden', auto);
+  for (const k of ['validrow', 'keynote']) out(op, k).classList.toggle('hidden', auto);
+  out(op, 'docfield').classList.remove('hidden');
+  const n = out(op, 'inote'); n.classList.toggle('hidden', !table);
+  out(op, 'ikeys').classList.toggle('hidden', !table);
+  out(op, 'ikaddlbl').textContent = client ? '+ Thêm khóa' : '+ Sinh khóa';
+  out(op, 'ikwalletbtn')?.classList.toggle('hidden', !client);   // khóa từ ví chỉ dùng ở Client-managed
+  if (!client && out(op, 'ikwallet')) out(op, 'ikwallet').innerHTML = '';
+  n.innerHTML = !table ? '' : !client ? (op === 'create'
+    ? `<div class="note info"><b>Internal Secret:</b> bấm <b>Sinh khóa</b> để thêm khóa, rồi tích quan hệ xác minh cho từng khóa.
+        Registrar sinh khóa Ed25519 khi gửi (<code>options.requestVerificationMethod</code>), dựng DID Document, tự ký và gửi lên mạng trong <b>một lần gọi</b>.
+        Khóa bí mật không rời Registrar. Khóa và quan hệ xác minh trong ô DID Document đi theo bảng; các trường khác sửa trực tiếp trong ô.</div>`
+    : `<div class="note info"><b>Internal Secret, khóa và quan hệ xác minh:</b> đổi ô tích của khóa đang dùng, <b>Gỡ</b> khóa, hoặc <b>Sinh khóa</b> mới.
+        Registrar ký bằng các khóa nó đang giữ; khóa mới do Registrar sinh khi gửi. Khóa và quan hệ trong ô DID Document đi theo bảng; mã quản lý không đổi.</div>`)
+    : '';
+  if (table && op === 'update' && !ledgerDoc(op)) n.innerHTML += '<div class="note warn">Hãy tra cứu DID trước.</div>';
+  if (table) { ikEnsure(op); ikCompose(op); renderIkSum(op); }
+  f(op, 'didDocument').placeholder = auto ? 'Bản soạn DID Document: khóa và quan hệ xác minh lấy theo bảng khóa ở trên; các trường khác (service, alsoKnownAs…) sửa trực tiếp ở đây'
+    : umode(op) === 'info' ? 'Tra cứu DID rồi sửa alsoKnownAs, service ở trên; DID Document được dựng từ bản hiện hành trên mạng'
+    : op === 'create' ? 'Thêm khóa vào bảng ở trên, hoặc tải tệp DID Document, hoặc dán JSON vào đây'
+    : 'Thêm, gỡ khóa hoặc đổi quan hệ xác minh ở bảng trên';
+}
+
+/* ===================================================================== bảng khóa (cả hai chế độ) */
+const IK_RELS = ['authentication', 'assertionMethod', 'capabilityInvocation', 'capabilityDelegation'];
+const IK_ALL = [...IK_RELS, 'keyAgreement'];
+const IK_TYPES = { JsonWebKey2020: 'JsonWebKey2020', Ed25519VerificationKey2020: 'Ed25519VerificationKey2020' };
+const IK_PENDING = '<Registrar sinh khi gửi>';
+const DID_PREFIX = 'did:cheqd:testnet:';
+/** Cùng quy tắc với DidDocumentValidator.checkDidFormat của Registrar */
+const DID_RE = /^did:cheqd:testnet:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Bảng khóa dùng cho: tạo DID, và "Cập nhật khóa" */
+const tableOn = (op) => op === 'create' || (op === 'update' && umode(op) === 'key');
+const ikClient = (op) => keyMode(op) !== 'internal';
+const ikDidOf = (op) => (op === 'create' ? state[op].ikDid : ledgerDoc(op)?.id);
+const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function base58Encode(bytes) {
+  let n = 0n; for (const b of bytes) n = n * 256n + BigInt(b);
+  let out = ''; while (n > 0n) { out = B58[Number(n % 58n)] + out; n /= 58n; }
+  for (const b of bytes) { if (b) break; out = '1' + out; }
+  return out;
+}
+/** Đọc khóa công khai Ed25519 người dùng dán vào: JWK, 64 hex, base64url 43 ký tự, multibase z6Mk…, PEM SubjectPublicKeyInfo */
+function parsePublicKey(str) {
+  const v = String(str ?? '').trim();
+  if (!v) return { err: 'chưa nhập khóa công khai' };
+  if (/PRIVATE KEY/.test(v)) return { err: 'đây là khóa BÍ MẬT (PEM PRIVATE KEY): chỉ dán khóa công khai' };
+  if (v.startsWith('{')) {
+    let j; try { j = JSON.parse(v); } catch { return { err: 'JWK không phải JSON hợp lệ' }; }
+    if ('d' in j) return { err: 'JWK có trường d (khóa bí mật): chỉ dán khóa công khai' };
+    const raw = j.kty === 'OKP' && j.crv === 'Ed25519' ? b64bytes(j.x ?? '') : null;
+    return raw?.length === 32 ? { raw } : { err: 'JWK phải là khóa Ed25519 (kty OKP, crv Ed25519, x 32 byte)' };
+  }
+  if (/^[0-9a-fA-F]{64}$/.test(v)) return { raw: Uint8Array.from(v.match(/../g), (h) => parseInt(h, 16)) };
+  if (/^z[1-9A-HJ-NP-Za-km-z]+$/.test(v)) {
+    const b = base58Decode(v.slice(1));
+    return b && b.length === 34 && b[0] === 0xed && b[1] === 0x01 ? { raw: Uint8Array.from(b.slice(2)) } : { err: 'multibase phải là "z" + base58btc(0xed01 + 32 byte)' };
+  }
+  if (/BEGIN PUBLIC KEY/.test(v)) {
+    const der = b64bytes(v.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''));
+    const prefix = [0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00];
+    return der?.length === 44 && prefix.every((x, i) => der[i] === x) ? { raw: der.slice(12) } : { err: 'PEM không phải khóa công khai Ed25519' };
+  }
+  if (/^[A-Za-z0-9_-]{43}$/.test(v)) { const raw = b64bytes(v); if (raw?.length === 32) return { raw }; }
+  return { err: 'không nhận ra định dạng (JWK, 64 hex, multibase z6Mk… hoặc PEM)' };
+}
+const rawOfVm = (vm) => { const x = keyX(vm); return x ? b64bytes(x.slice(2)) : null; };
+const sameBytes = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
+function vmOf(did, r) {
+  const vm = { id: did + '#' + r.name, type: r.type, controller: did };
+  if (r.type === 'Ed25519VerificationKey2020') vm.publicKeyMultibase = 'z' + base58Encode([0xed, 0x01, ...r.raw]);
+  else vm.publicKeyJwk = { kty: 'OKP', crv: 'Ed25519', x: b64u(r.raw) };
+  return vm;
+}
+const relsOf = (doc, id) => new Set(IK_ALL.filter((rel) => (doc?.[rel] ?? []).some((x) => absId(typeof x === 'string' ? x : x.id, doc.id) === id)));
+/** Dòng của bảng: { name, type, rels: Set, existing, pub, raw } — existing = khóa đang có trên mạng */
+function ikEnsure(op) {
+  const s = state[op]; const doc = ledgerDoc(op);
+  const key = keyMode(op) + '|' + (op === 'create' ? 'new' : doc ? doc.id + '|' + (s.details?.ledger?.didDocumentMetadata?.versionId ?? '') : 'none');
+  if (s.ikKey === key) return;
+  s.ikKey = key;
+  if (op === 'create') {
+    s.ik = [{ name: 'key-1', type: 'JsonWebKey2020', rels: new Set(['authentication', 'assertionMethod']), existing: false, pub: '', raw: null }];
+    s.ikAuto = DID_PREFIX + crypto.randomUUID(); s.ikDid = s.ikAuto; s.ikUsed = null; f(op, 'newDid').value = ''; f(op, 'didDocument').value = '';
+    renderDidHint(op);
+  }
+  else s.ik = (doc?.verificationMethod ?? []).map((vm) => {
+    const id = absId(vm.id, doc.id);
+    return { name: frag(id), type: vm.type, existing: true, rels: relsOf(doc, id), raw: rawOfVm(vm), pub: vm.publicKeyJwk?.x ?? vm.publicKeyMultibase ?? '' };
+  });
+  renderIkRows(op);
+}
+/** Client-managed: DID Document nạp từ nút Dựng, tệp, hoặc gõ tay -> bảng khóa */
+function ikFromDoc(op, doc) {
+  if (!tableOn(op) || !ikClient(op) || !doc || typeof doc !== 'object' || Array.isArray(doc)) return;
+  const s = state[op]; const did = op === 'create' ? doc.id : ledgerDoc(op)?.id;
+  if (typeof did !== 'string' || (op === 'update' && doc.id !== did)) return;
+  if (op === 'create') { s.ikDid = did; s.ikUsed = null; }
+  const cur = ledgerDoc(op);
+  s.ik = (doc.verificationMethod ?? []).map((vm) => {
+    const id = absId(vm.id, did); const raw = rawOfVm(vm);
+    const old = op === 'update' ? (cur?.verificationMethod ?? []).find((v) => absId(v.id, cur.id) === id) : null;
+    return { name: frag(id), type: KEY_TYPES.includes(vm.type) ? vm.type : 'JsonWebKey2020', rels: relsOf(doc, id),
+      existing: !!old && sameBytes(rawOfVm(old), raw), raw, pub: vm.publicKeyJwk?.x ?? vm.publicKeyMultibase ?? '' };
+  });
+  renderIkRows(op); renderIkSum(op); setOptions(op); updateExec(op);
+}
+function renderIkRows(op) {
+  const rows = state[op].ik ?? []; const client = ikClient(op);
+  const short = (r) => esc(r.raw ? b64u(r.raw).slice(0, 10) + '…' : '—');
+  out(op, 'ikrows').innerHTML = rows.map((r, i) => `<tr class="${r.existing ? '' : 'new'}">
+      <td>${r.existing ? `<code>${esc(r.name)}</code><small>đang dùng${client ? '' : ', Registrar giữ'}</small>`
+        : `<input type="text" data-ik="name" data-i="${i}" value="${esc(r.name)}" spellcheck="false">${client ? '' : '<small>Registrar sinh khi gửi</small>'}`}</td>
+      <td>${r.existing ? `<code title="${esc(r.pub)}">${short(r)}</code>`
+        : client ? `<input type="text" data-ik="pub" data-i="${i}" value="${esc(r.pub)}" placeholder="JWK, hex, z6Mk… hoặc PEM" spellcheck="false" autocomplete="off"><small data-ikst="${i}">${esc(r.pub ? (parsePublicKey(r.pub).err ?? 'x = ' + b64u(r.raw ?? []).slice(0, 10) + '…') : '')}</small>`
+        : `<small>${esc(IK_PENDING)}</small>`}</td>
+      <td>${r.existing ? `<small style="color:inherit">${esc(r.type)}</small>`
+        : `<select data-ik="type" data-i="${i}">${Object.entries(IK_TYPES).map(([v, l]) => `<option value="${v}"${v === r.type ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`}</td>
+      ${IK_RELS.map((rel) => `<td class="c"><input type="checkbox" data-ik="rel" data-rel="${rel}" data-i="${i}"${r.rels.has(rel) ? ' checked' : ''}></td>`).join('')}
+      <td><button class="btn basic sm" data-act="ik-del" data-i="${i}">Gỡ</button></td></tr>`).join('')
+    || `<tr><td colspan="8" class="pdesc">Chưa có khóa nào: bấm “${client ? 'Thêm khóa' : 'Sinh khóa'}”.</td></tr>`;
+}
+/** Dòng sẽ xuất hiện trong DID Document: khóa đang dùng, khóa Registrar sinh (Internal), khóa có khóa công khai hợp lệ (Client) */
+const ikReady = (op) => (state[op].ik ?? []).filter((r) => r.existing || !ikClient(op) || r.raw);
+/** Lỗi của bảng khóa (giao diện chặn trước khi gửi; Registrar vẫn kiểm tra lại) */
+function ikErrors(op) {
+  const rows = state[op].ik ?? []; const errs = []; const client = ikClient(op);
+  if (!rows.length) errs.push('Chưa có khóa nào.');
+  const seen = new Set(); const svcNames = new Set(normServices(ledgerDoc(op)).map((x) => frag(x.id)));
+  for (const r of rows) {
+    if (!/^[A-Za-z0-9._~-]{1,64}$/.test(r.name)) errs.push(`Tên khóa “${r.name}” chỉ gồm chữ, số và . _ ~ -`);
+    else if (seen.has(r.name) || svcNames.has(r.name)) errs.push(`Tên ${r.name} bị trùng.`);
+    seen.add(r.name);
+    if (client && !r.existing && !r.raw) errs.push(`${r.name}: ${parsePublicKey(r.pub).err ?? 'khóa công khai không hợp lệ'}.`);
+    if (![...r.rels].some((x) => IK_RELS.includes(x))) errs.push(`${r.name}: tích ít nhất một quan hệ xác minh.`);
+  }
+  if (client) {
+    const raws = rows.filter((r) => r.raw).map((r) => b64u(r.raw));
+    if (new Set(raws).size !== raws.length) errs.push('Hai dòng dùng cùng một khóa công khai.');
+    const cur = ledgerDoc(op);
+    for (const r of rows.filter((x) => !x.existing && x.raw)) {
+      if ((cur?.verificationMethod ?? []).some((v) => sameBytes(rawOfVm(v), r.raw) && frag(absId(v.id, cur.id)) !== r.name)) errs.push(`${r.name}: khóa này đã có trong DID Document hiện hành dưới tên khác.`);
+    }
+  }
+  if (rows.length && !rows.some((r) => r.rels.has('authentication'))) errs.push('Phải có ít nhất một khóa tích authentication (khóa ký các thao tác trên DID).');
+  if (errs.length) return errs;
+  const draft = ikDraft(op);
+  if (!draft) errs.push('Ô DID Document không phải JSON object hợp lệ.');
+  else if (draft.id !== ikDidOf(op)) errs.push(`didDocument.id phải là ${ikDidOf(op)}.`);
+  else if (findPrivateKey(draft)) errs.push('DID Document không được chứa khóa bí mật.');
+  if (op === 'update' && ledgerDoc(op) && !errs.length && !ikChanged(op)) errs.push('Chưa thay đổi gì so với bản trên mạng.');
+  return errs;
+}
+/** Ô DID Document đang soạn (object), hoặc null nếu không phải JSON object */
+function ikDraft(op) {
+  try { const d = JSON.parse(f(op, 'didDocument').value); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch { return null; }
+}
+/** Ghi bản soạn vào ô DID Document: giữ các trường khác người dùng đã sửa, thay khóa và quan hệ theo bảng */
+function ikCompose(op) {
+  const did = ikDidOf(op); if (!did) return;
+  const s = state[op]; const client = ikClient(op); const ready = ikReady(op);
+  if (client && !ready.length) {   // chưa có khóa nào dùng được: chỉ xóa bản do bảng soạn, không xóa nội dung người dùng tự dán
+    if (f(op, 'didDocument').value === s.ikComposed) f(op, 'didDocument').value = '';
+    return;
+  }
+  let base = ikDraft(op);
+  if (!base || base.id !== did) base = op === 'create' ? { '@context': ['https://www.w3.org/ns/did/v1'], id: did, controller: [did] } : JSON.parse(JSON.stringify(ledgerDoc(op)));
+  const cur = ledgerDoc(op);
+  const vms = ready.map((r) => {
+    if (r.existing) return (cur?.verificationMethod ?? []).find((v) => absId(v.id, did) === did + '#' + r.name);
+    if (client) return vmOf(did, r);
+    return { id: did + '#' + r.name, type: r.type, controller: did,
+      ...(r.type === 'Ed25519VerificationKey2020' ? { publicKeyMultibase: IK_PENDING } : { publicKeyJwk: { kty: 'OKP', crv: 'Ed25519', x: IK_PENDING } }) };
+  }).filter(Boolean);
+  const doc = { '@context': base['@context'] ?? ['https://www.w3.org/ns/did/v1'], id: did, controller: base.controller ?? [did], verificationMethod: vms };
+  for (const rel of IK_ALL) {
+    const ids = ready.filter((r) => r.rels.has(rel)).map((r) => did + '#' + r.name);
+    if (ids.length) doc[rel] = ids;
+  }
+  for (const [k, v] of Object.entries(base)) if (!(k in doc) && k !== 'verificationMethod' && !IK_ALL.includes(k)) doc[k] = v;
+  f(op, 'didDocument').value = s.ikComposed = pretty(doc);
+}
+/** Internal: bản gửi đi chỉ còn khóa đang giữ (khóa mới đi trong options.requestVerificationMethod) */
+function ikDoc(op, draft = ikDraft(op)) {
+  const did = ikDidOf(op);
+  const doc = JSON.parse(JSON.stringify(draft && draft.id === did ? draft : op === 'create' ? { id: did } : ledgerDoc(op)));
+  const source = op === 'create' ? { verificationMethod: [] } : ledgerDoc(op);
+  const kept = (state[op].ik ?? []).filter((r) => r.existing);
+  doc.verificationMethod = (source.verificationMethod ?? []).filter((v) => kept.some((r) => absId(v.id, did) === did + '#' + r.name));
+  for (const rel of IK_ALL) {
+    const ids = kept.filter((r) => r.rels.has(rel)).map((r) => did + '#' + r.name);
+    if (ids.length) doc[rel] = ids; else delete doc[rel];
+  }
+  return doc;
+}
+const ikNew = (op) => (state[op].ik ?? []).filter((r) => !r.existing);
+const ikTemplates = (op) => ikNew(op).map((r) => ({ id: '#' + r.name, type: r.type, purpose: IK_RELS.filter((x) => r.rels.has(x)) }));
+const canonJson = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
+function ikOtherChanged(op) {
+  const a = { ...ledgerDoc(op) }; const b = { ...(ikDraft(op) ?? {}) };
+  for (const k of ['verificationMethod', ...IK_ALL]) { delete a[k]; delete b[k]; }
+  return Object.keys({ ...a, ...b }).filter((k) => canonJson(a[k]) !== canonJson(b[k]));
+}
+function ikChanged(op) {
+  if (ikNew(op).length || ikOtherChanged(op).length) return true;
+  const a = ledgerDoc(op); const b = ikClient(op) ? ikDraft(op) : ikDoc(op);
+  const sig = (d) => JSON.stringify([(d.verificationMethod ?? []).map((v) => absId(v.id, d.id)).sort(), IK_ALL.map((r) => (d[r] ?? []).map((x) => absId(typeof x === 'string' ? x : x.id, d.id)).sort())]);
+  return sig(a) !== sig(b);
+}
+/** Tóm tắt bằng lời những gì sẽ xảy ra */
+function renderIkSum(op) {
+  const el = out(op, 'iksum'); if (!el) return;
+  const errs = ikErrors(op); const rows = state[op].ik ?? []; const client = ikClient(op);
+  const desc = (r) => `<code>${esc(r.name)}</code> (${IK_RELS.filter((x) => r.rels.has(x)).join(', ') || 'chưa có quan hệ'})`;
+  let html = '';
+  if (op === 'create') {
+    html = !rows.length ? '' : client ? ''
+      : `Registrar sẽ sinh ${rows.length} khóa: ${rows.map(desc).join('; ')}.`;
+  } else if (ledgerDoc(op)) {
+    const doc = ledgerDoc(op); const cur = (doc.verificationMethod ?? []).map((v) => frag(absId(v.id, doc.id)));
+    const removed = cur.filter((n) => !rows.some((r) => r.existing && r.name === n));
+    const changed = rows.filter((r) => r.existing && IK_ALL.some((rel) => r.rels.has(rel) !== relsOf(doc, doc.id + '#' + r.name).has(rel)));
+    const parts = [];
+    if (ikNew(op).length) parts.push(`Thêm${client ? '' : ' (Registrar sinh)'}: ${ikNew(op).map(desc).join('; ')}`);
+    if (changed.length) parts.push(`Đổi quan hệ: ${changed.map(desc).join('; ')}`);
+    if (removed.length) parts.push(`Gỡ: ${removed.map((n) => `<code>${esc(n)}</code>`).join(', ')}`);
+    const other = ikDraft(op) ? ikOtherChanged(op) : [];
+    if (other.length) parts.push(`Sửa trường khác: ${other.map((k) => `<code>${esc(k)}</code>`).join(', ')}`);
+    html = parts.join('<br>');
+  }
+  el.innerHTML = (html ? `<div class="note info">${html}</div>` : '')
+    + (errs.length ? `<div class="note bad"><ul class="checks">${errs.map((e) => `<li class="bad">${esc(e)}</li>`).join('')}</ul></div>` : '');
+}
+/** DID vừa tạo xong mà người dùng soạn tiếp: đổi sang DID mới, giữ nguyên bảng khóa và các trường đã sửa */
+function ikFreshDid(op) {
+  const s = state[op]; if (op !== 'create' || !s.ikUsed) return;
+  const old = s.ikDid; const nd = DID_PREFIX + crypto.randomUUID();
+  s.ikAuto = nd; s.ikDid = nd; s.ikUsed = null; f(op, 'newDid').value = '';
+  f(op, 'didDocument').value = f(op, 'didDocument').value.split(old).join(nd);
+  renderDidHint(op);
+}
+/** Ô DID (trang Tạo): người dùng nhập DID mới, để trống thì dùng DID tự sinh */
+function onNewDid(op) {
+  const s = state[op]; const v = f(op, 'newDid').value.trim(); const old = s.ikDid;
+  const nd = v || s.ikAuto;
+  if (nd && nd !== old) {
+    s.ikDid = nd; s.ikUsed = null;
+    const ta = f(op, 'didDocument'); if (ta.value && old) ta.value = ta.value.split(old).join(nd);
+  }
+  renderDidHint(op); ikTouched(op);
+}
+function renderDidHint(op) {
+  const el = out(op, 'didhint'); if (!el) return;
+  const v = f(op, 'newDid').value.trim();
+  el.innerHTML = !v ? ''
+    : DID_RE.test(v) ? 'Dùng DID bạn nhập.'
+    : '<span style="color:#c62828">✗ DID phải có dạng did:cheqd:testnet:&lt;uuid&gt; (chữ thường, ví dụ did:cheqd:testnet:f3be7609-cce9-4953-913a-f98d99506015).</span>';
+}
+/* ===================================================================== lấy khóa công khai từ ví did-wallet
+   Ví chạy lệnh "did-wallet serve" trên máy người dùng, lắng nghe ở 127.0.0.1. Trang chỉ gửi thao tác và DID;
+   người dùng chọn khóa nào được gửi ngay trong cửa sổ của ví, và trang chỉ nhận về khóa CÔNG KHAI. */
+const WALLET_URL = (() => { try { return localStorage.getItem('ui.walletUrl') || 'http://127.0.0.1:8765'; } catch { return 'http://127.0.0.1:8765'; } })();
+const WALLET_ERR = {
+  rejected: 'Bạn đã từ chối trong ví, không có khóa nào được gửi.',
+  timeout: 'Hết thời gian chờ chọn khóa trong ví.',
+  busy: 'Ví đang chờ trả lời một yêu cầu khác: hãy trả lời trong cửa sổ ví trước.',
+  noKeys: 'Ví chưa có khóa nào: chạy did-wallet keygen trước.',
+  originNotAllowed: 'Ví không chấp nhận trang này (origin khác với cấu hình DID_UI_ORIGIN của ví).',
+  noRegistrar: 'Ví chưa có API key nên chưa ký được: chạy lại did-wallet serve và nhập API key.',
+  registrarError: 'Ví không gọi được Registrar (kiểm tra API key của ví có trùng với trang này không).',
+};
+async function ikFromWallet(op) {
+  const msg = out(op, 'ikwallet'); const btn = out(op, 'ikwalletbtn');
+  const say = (html) => { if (msg) msg.innerHTML = html; };
+  btn.disabled = true;
+  say('Đang chờ bạn chọn khóa trong cửa sổ của ví did-wallet…');
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 130000);
+  try {
+    const res = await fetch(WALLET_URL + '/keys/request', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operation: op, did: ikDidOf(op) ?? '' }), signal: ctl.signal });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { say(esc(WALLET_ERR[body?.error?.code] ?? body?.error?.message ?? 'Ví trả lỗi HTTP ' + res.status)); return; }
+    say(ikAddWalletKeys(op, Array.isArray(body.keys) ? body.keys : []));
+  } catch {
+    say(ctl.signal.aborted ? esc(WALLET_ERR.timeout)
+      : `Không kết nối được ví ở ${esc(WALLET_URL)}. Hãy chạy <code>did-wallet serve</code> trên máy này rồi bấm lại.`);
+  } finally { clearTimeout(timer); btn.disabled = false; }
+}
+/** Ví có đang chạy lệnh serve và ký được không (hỏi nhanh, không chờ lâu) */
+async function walletCanSign() {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+  try { const r = await fetch(WALLET_URL + '/status', { signal: ctl.signal }); return r.ok && (await r.json()).canSign === true; }
+  catch { return false; } finally { clearTimeout(t); }
+}
+/**
+ * Chuyển thao tác đang chờ ký sang ví: trang chỉ gửi jobId; ví tự lấy yêu cầu ký từ Registrar, kiểm tra,
+ * hỏi người dùng trong cửa sổ ví, ký và gửi signingResponse. Sau đó trang gọi lại Registrar bằng jobId để xem kết quả.
+ */
+async function signWithWallet(op, jobId) {
+  const s = state[op]; if (s.walletBusy) return;
+  s.walletBusy = true; s.busy = true; updateExec(op);
+  addNote(op, `<div class="note info">Đã chuyển yêu cầu ký của thao tác <code>${esc(jobId)}</code> sang ví did-wallet. Hãy kiểm tra nội dung và xác nhận trong cửa sổ của ví.</div>`);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 330000);
+  let note = '';
+  try {
+    const res = await fetch(WALLET_URL + '/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobId }), signal: ctl.signal });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 422) note = `<div class="note bad"><b>Ví từ chối ký</b> vì dữ liệu cần ký không khớp:<ul>${(body.error?.errors ?? []).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+    else if (!res.ok) note = `<div class="note bad">Ví không ký: ${esc(WALLET_ERR[body?.error?.code] ?? body?.error?.message ?? 'HTTP ' + res.status)}</div>`;
+    else if (body.state === 'cancelled') note = '<div class="note warn">Bạn không xác nhận trong ví; thao tác vẫn chờ chữ ký. Bấm <button class=\"btn basic sm\" data-act=\"to-wallet\">Gửi sang ví</button> để ký lại.</div>';
+  } catch {
+    note = `<div class="note bad">Không chuyển được sang ví ở ${esc(WALLET_URL)}: hãy chạy <code>did-wallet serve</code> rồi bấm <button class="btn basic sm" data-act="to-wallet">Gửi sang ví</button>.</div>`;
+  } finally { clearTimeout(timer); s.walletBusy = false; s.busy = false; updateExec(op); }
+  // Lấy trạng thái mới nhất từ Registrar (finished, failed, hoặc vẫn chờ ký)
+  const ex = await http('POST', ENDPOINT[op], { jobId });
+  logExchange(op, 'Gọi lại với jobId sau khi ví xử lý', ex);
+  if (ex.response?.didState) { showResponse(op, ex.response); if (note) addNote(op, note); await followUpAfterWallet(op, ex); }
+  else if (note) addNote(op, note);
+}
+async function followUpAfterWallet(op, ex) {
+  const st = ex.response?.didState;
+  if (st?.state === 'wait') return poll(op);
+  if (st?.state === 'finished') {
+    // Phản hồi đầy đủ (kèm DID Document và metadata trên mạng) đã về ví; Registrar trả lại cho trang bản rút gọn
+    // từ cơ sở dữ liệu, nên trang đọc DID Document và metadata từ mạng, chỉ dùng khi đúng phiên bản của thao tác này
+    const resp = ex.response;
+    if (!resp.didDocumentMetadata?.versionId && st.did) {
+      const rx = await http('GET', `/api/v1/dids/${encodeURIComponent(st.did)}`);
+      logExchange(op, 'Đọc DID Document và metadata từ mạng sau khi ví ký', rx);
+      const md = rx.response?.didDocumentMetadata;
+      if (md && md.versionId === resp.didRegistrationMetadata?.versionId) {
+        resp.didDocumentMetadata = md;
+        if (rx.response.didDocument) resp.didState = { ...st, didDocument: rx.response.didDocument };
+        showResponse(op, resp, state[op].notes);
+      }
+    }
+    return afterFinished(op, resp);
+  }
+}
+/** Điền khóa công khai từ ví vào bảng khóa: dùng dòng trống nếu có, không thì thêm dòng key-N mới */
+function ikAddWalletKeys(op, keys) {
+  const s = state[op]; s.ik = s.ik ?? [];
+  const ledgerVms = ledgerDoc(op)?.verificationMethod ?? [];
+  const added = []; const dup = [];
+  for (const k of keys) {
+    const p = parsePublicKey(String(k?.publicKeyMultibase ?? '')); if (!p.raw) continue;
+    if (s.ik.some((r) => sameBytes(r.raw, p.raw)) || ledgerVms.some((v) => sameBytes(rawOfVm(v), p.raw))) { dup.push(k.alias); continue; }
+    let row = s.ik.find((r) => !r.existing && !r.raw && !String(r.pub ?? '').trim());
+    if (!row) {
+      const names = new Set(s.ik.map((r) => r.name));
+      let n = Math.max(0, ...[...names, ...ledgerVms.map((v) => frag(v.id))].map((x) => Number((String(x).match(/^key-(\d+)$/) || [])[1] || 0))) + 1;
+      while (names.has('key-' + n)) n++;
+      row = { name: 'key-' + n, type: 'JsonWebKey2020', rels: new Set(), existing: false, pub: '', raw: null }; s.ik.push(row);
+    }
+    row.pub = k.publicKeyMultibase; row.raw = p.raw;
+    if (!s.ik.some((r) => r.rels.has('authentication'))) { row.rels.add('authentication'); row.rels.add('assertionMethod'); }
+    added.push(`${esc(k.alias)} → <code>${esc(row.name)}</code>`);
+  }
+  renderIkRows(op); ikTouched(op);
+  return (added.length ? `Đã thêm từ ví: ${added.join(', ')}. Kiểm tra lại quan hệ xác minh của từng khóa trong bảng.` : 'Không có khóa mới nào được thêm.')
+    + (dup.length ? ` Bỏ qua ${dup.map(esc).join(', ')} vì khóa đã có trong bảng hoặc trong DID Document hiện hành.` : '');
+}
+function ikTouched(op) { ikFreshDid(op); ikCompose(op); renderIkSum(op); if (out(op, 'validate')) out(op, 'validate').innerHTML = ''; setOptions(op); updateExec(op); }
+const tokenKey = (did) => 'ui.mgmt.' + did;
+function renderTokenHint(op) {
+  const el = out(op, 'tokenHint'); if (!el) return;
+  const did = f(op, 'did').value.trim(); const v = f(op, 'mgmtToken').value.trim();
+  const saved = did ? store.get(tokenKey(did)) : null;
+  el.textContent = !did ? 'Tra cứu DID trước.'
+    : !v ? (saved ? '' : 'Trình duyệt này chưa nhớ mã quản lý của DID này: dán mã đã cất giữ lúc tạo DID.')
+    : v === saved ? 'Đã tự điền mã trình duyệt này nhớ từ lúc tạo DID. Registrar chỉ lưu bản băm SHA-256 của mã.'
+    : 'Mã nhập tay; Registrar kiểm tra khi gửi. Thao tác thành công thì trình duyệt sẽ nhớ mã này.';
 }
 
 function logExchange(op, title, ex) {
@@ -456,7 +933,25 @@ function showResponse(op, resp, extraNotes = []) {
   pane(op, 'didState').innerHTML = resp?.didState ? `<pre class="code">${hl(resp.didState)}</pre>` : '<div class="pdesc">Không có didState.</div>';
   pane(op, 'regMeta').innerHTML = resp?.didRegistrationMetadata ? `<pre class="code">${hl(resp.didRegistrationMetadata)}</pre>` : '<div class="pdesc">Không có.</div>';
   pane(op, 'docMeta').innerHTML = resp?.didDocumentMetadata ? `<pre class="code">${hl(resp.didDocumentMetadata)}</pre>` : '<div class="pdesc">Không có.</div>';
+  fillSecretTemplate(op);
   renderResult(op); renderOngoing(op); lockForm(op); updateExec(op);
+}
+
+/* ===================================================================== khung SECRET mẫu cho lần gọi thứ hai */
+const SIG_PLACEHOLDER = 'DÁN_CHỮ_KÝ_BASE64';
+const hasPlaceholder = (op) => f(op, 'secret').value.includes(SIG_PLACEHOLDER);
+/** Khi Registrar trả yêu cầu ký: điền sẵn khung signingResponse với đúng signingRequestN và kid, chỉ chừa chỗ chữ ký.
+ *  Không ghi đè nếu ô đã có nội dung người dùng nhập (ví dụ gửi lại sau khi Registrar báo chữ ký sai). */
+function fillSecretTemplate(op) {
+  const st = state[op].last?.didState; const area = f(op, 'secret');
+  if (st?.state !== 'action' || !st.signingRequest) return;
+  if (area.value.trim() && !hasPlaceholder(op)) return;
+  const signingResponse = {};
+  for (const [id, r] of Object.entries(st.signingRequest)) {
+    signingResponse[id] = { signature: `${SIG_PLACEHOLDER}_${frag(r.kid).toUpperCase().replace(/-/g, '_')}`, kid: r.kid, alg: 'EdDSA' };
+  }
+  area.value = pretty({ signingResponse });
+  area.classList.remove('filled'); out(op, 'secretCheck').innerHTML = '';
 }
 function renderResult(op) {
   const s = state[op]; const resp = s.last; const st = resp?.didState || {}; const m = resp?.didRegistrationMetadata || {};
@@ -472,8 +967,6 @@ function renderResult(op) {
     ${st.reason || m.error ? `<div>LÝ DO</div><div>${esc(st.reason || m.error || '')}${m.errorMessage ? ': ' + esc(m.errorMessage) : ''}</div>` : ''}</div>`;
   if (st.state === 'action' && m.error) {
     html += `<div class="note bad">Registrar không nhận lần gọi vừa rồi (<code>${esc(m.error)}</code>). Thao tác vẫn đang chờ chữ ký: sửa ô SECRET hoặc ký lại rồi gửi.</div>`;
-  } else if (st.state === 'action') {
-    html += `<div class="note info">Registrar đã dựng dữ liệu cần ký và đang chờ chữ ký. Xem khung <b>Thao tác đang dở</b> ở trên để ký, rồi bấm <b>Gửi chữ ký</b>.</div>`;
   }
   if (st.state === 'finished') {
     // Ngày thao tác: lấy từ metadata của mạng (created / updated)
@@ -484,9 +977,28 @@ function renderResult(op) {
         ${m.height ? `<div><b>Khối</b>${esc(m.height)}</div>` : ''}</div></div>`;
   }
   if (st.state === 'failed') html += `<div class="note bad">Thao tác thất bại${st.description ? ': ' + esc(st.description) : ''}.</div>`;
-  if (st.secret) html += `<div class="box"><h5>Secret</h5><pre class="code">${hl(st.secret)}</pre></div>`;
+  if (st.secret) html += secretHtml(st.secret);
   html += (s.notes || []).join('');
   pane(op, 'result').innerHTML = html;
+}
+/** didState.secret của Internal Secret Mode: Registrar trả đúng một lần, không trả lại ở lần gọi sau */
+function secretHtml(sec) {
+  let html = '';
+  if (sec.managementToken) {
+    html += `<div class="note warn"><b>Mã quản lý</b> (<code>didState.secret.managementToken</code>), Registrar chỉ trả <b>một lần</b>:
+      <div class="secretval"><code data-out="token">${esc(sec.managementToken)}</code>
+        <button class="btn basic sm" data-act="copy-val" data-v="${esc(sec.managementToken)}">Chép mã</button></div>
+      Trình duyệt này đã nhớ mã cho DID, khi cập nhật hay vô hiệu hóa sẽ tự điền. Hãy chép cất giữ để dùng ở trình duyệt hoặc máy khác:
+      mất mã thì không cập nhật, vô hiệu hóa được DID qua Registrar.</div>`;
+  }
+  for (const vm of sec.verificationMethod ?? []) {
+    if (!vm.privateKeyJwk) continue;
+    html += `<div class="note bad"><b>Khóa bí mật của ${esc(frag(vm.id))}</b> (<code>returnSecrets</code>), chỉ trả <b>một lần</b>.
+      Ai có khóa này kiểm soát được DID: lưu ở nơi an toàn. Có khóa này có thể tự ký ở chế độ Client-managed.
+      <pre class="code">${hl(vm)}</pre>
+      <button class="btn basic sm" data-act="copy-val" data-v="${esc(pretty(vm.privateKeyJwk))}">Chép privateKeyJwk</button></div>`;
+  }
+  return html;
 }
 function addNote(op, html) { (state[op].notes = state[op].notes || []).push(html); renderResult(op); }
 function errorOnly(op, msg) { pane(op, 'result').innerHTML = `<div class="note bad">${msg}</div>`; showTab(op, 'result'); }
@@ -495,16 +1007,15 @@ function errorOnly(op, msg) { pane(op, 'result').innerHTML = `<div class="note b
 function renderOngoing(op) {
   const box = out(op, 'ongoing'); if (!box) return;
   const p = phase(op);
-  if (p === 'idle') { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  if (p === 'idle') { box.classList.add('hidden'); out(op, 'ongoingInfo').innerHTML = ''; return; }
   const s = state[op]; const st = s.last.didState;
   const reqs = Object.entries(st.signingRequest || {});
-  const hasSecret = !!f(op, 'secret').value.trim();
+  const hasSecret = !!f(op, 'secret').value.trim() && !hasPlaceholder(op);
   const step = p === 'wait' ? 3 : hasSecret ? 2 : 1;
   const cls = (n) => (n < step ? 'done' : n === step ? 'cur' : '');
   box.classList.remove('hidden');
-  box.innerHTML = `<div class="top"><b>ⓘ Thao tác đang dở: ${esc(TITLE[op])}</b>
+  out(op, 'ongoingInfo').innerHTML = `<div class="top"><b>ⓘ Thao tác đang dở: ${esc(TITLE[op])}</b>
       <span class="right">
-        ${p === 'action' ? '<button class="btn basic sm" data-act="copy">Chép yêu cầu ký</button>' : ''}
         <button class="btn dark sm" data-act="quit">Hủy thao tác</button>
       </span></div>
     <div class="kv">
@@ -514,22 +1025,22 @@ function renderOngoing(op) {
       ${reqs.length ? `<div>KHÓA PHẢI KÝ</div><div class="m">${reqs.map(([id, r]) => `${esc(id)}: ${esc(r.kid)}`).join('<br>')}</div>` : ''}
     </div>
     <div class="steps"><span class="done">1. Lần gọi thứ nhất: nhận jobId và yêu cầu ký</span>
-      <span class="${cls(1)}">2. Ký serializedPayload bằng did-cli sign</span>
-      <span class="${cls(2)}">3. Xem secret rồi gửi lần gọi thứ hai</span>
-      <span class="${cls(3)}">4. Chờ mạng cheqd xác nhận</span></div>
-    ${p === 'action' ? `<div class="pdesc">Chép yêu cầu ký ra tệp (ví dụ <code>req.json</code>), chạy <code>did-cli sign req.json</code>,
-      rồi dán kết quả vào ô <b>SECRET</b> (dán nguyên kết quả hoặc chỉ phần <code>secret</code> đều được).</div>` : ''}`;
+      <span class="${cls(1)}">2. Ví did-wallet ký</span>
+      <span class="${cls(2)}">3. Lần gọi thứ hai: gửi jobId kèm secret.signingResponse</span>
+      <span class="${cls(3)}">4. Chờ mạng cheqd xác nhận</span></div>`;
 }
+
+const b64bytes = (str) => { try { return Uint8Array.from(atob(String(str).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); } catch { return null; } };
 /** Khóa các ô nhập liệu khi đang có thao tác dở: lần gọi thứ hai không gửi lại DID Document hay options */
 function lockForm(op) {
   const locked = phase(op) !== 'idle';
   $$('.lockable', root(op)).forEach((g) => {
     g.classList.toggle('locked', locked);
     $$('input, textarea, button', g).forEach((el) => {
-      if (el.dataset.f === 'keymode' && el.value === 'internal') return;
+      if (el.dataset.f === 'keymode' && el.value === 'external') return;   // External luôn tắt
       if (el.tagName === 'BUTTON' || el.type === 'radio' || el.type === 'checkbox' || el.type === 'file') el.disabled = locked;
       // Sửa service: DID Document do bảng service dựng ra, không gõ tay
-      else el.readOnly = locked || el.dataset.f === 'newDid' || (el.dataset.f === 'didDocument' && umode(op) === 'service');
+      else el.readOnly = locked || (el.dataset.f === 'didDocument' && umode(op) === 'info');
     });
   });
 }
@@ -539,7 +1050,7 @@ function quitJob(op) {
   f(op, 'jobId').value = ''; f(op, 'secret').value = ''; f(op, 'secret').classList.remove('filled'); out(op, 'secretCheck').innerHTML = '';
   renderOngoing(op); lockForm(op); updateExec(op);
   pane(op, 'result').innerHTML = `<div class="note warn">Đã hủy thao tác ở giao diện. Job <code>${esc(jobId)}</code> vẫn ở trạng thái chờ ký tại Registrar
-    (chưa có giao dịch nào được gửi lên mạng); có thể tiếp tục bằng ô Job ID và nút Check State.</div>`;
+    (chưa có giao dịch nào được gửi lên mạng).</div>`;
   showTab(op, 'result');
 }
 
@@ -550,17 +1061,23 @@ function updateExec(op) {
   if (p === 'action') {
     btn.textContent = `Gửi chữ ký → ${op}`;
     if (!f(op, 'secret').value.trim()) { ok = false; why = 'Chưa có chữ ký trong ô SECRET.'; }
+    else if (hasPlaceholder(op)) { ok = false; why = `Còn ${f(op, 'secret').value.split(SIG_PLACEHOLDER).length - 1} khóa chưa có chữ ký: ký bằng ví did-wallet hoặc điền chữ ký vào ô SECRET.`; }
   } else if (p === 'wait') {
     btn.textContent = 'Đang chờ mạng cheqd…'; ok = false; why = 'Giao dịch đã gửi, đang chờ xác nhận.';
   } else {
-    btn.textContent = `${op} → did:cheqd`;
+    const internal = keyMode(op) === 'internal';
+    btn.textContent = internal ? `${op} → did:cheqd (Registrar ký)` : `${op} → did:cheqd`;
     const d = state[op].details;
-    if (keyMode(op) === 'external') { ok = false; why = 'Chế độ ví ngoài chưa được hỗ trợ.'; }
-    else if (op !== 'create' && !d) { ok = false; why = 'Hãy tra cứu DID trước.'; }
+    if (op !== 'create' && !d) { ok = false; why = 'Hãy tra cứu DID trước.'; }
     else if (op !== 'create' && !d.ledger) { ok = false; why = 'DID không có trên mạng cheqd.'; }
     else if (op !== 'create' && d.ledger.didDocumentMetadata?.deactivated) { ok = false; why = 'DID đã bị vô hiệu hóa.'; }
-    else if (op !== 'deactivate' && !f(op, 'didDocument').value.trim()) { ok = false; why = 'Chưa có DID Document.'; }
-    else if (op === 'update' && umode(op) === 'service' && !svcChanged(op)) { ok = false; why = 'Service chưa thay đổi so với bản trên mạng.'; }
+    else if (internal && op !== 'create' && d.keyCustody !== 'internal') { ok = false; why = 'Registrar không giữ khóa của DID này: dùng Client-managed Secret.'; }
+    else if (internal && op === 'create' && !f(op, 'storeSecrets').checked && !f(op, 'returnSecrets').checked) { ok = false; why = 'Chọn ít nhất storeSecrets hoặc returnSecrets, nếu không khóa sinh ra sẽ mất ngay.'; }
+    else if (internal && op !== 'create' && !f(op, 'mgmtToken').value.trim()) { ok = false; why = 'Chưa có mã quản lý.'; }
+    else if (op === 'create' && f(op, 'newDid').value.trim() && !DID_RE.test(f(op, 'newDid').value.trim())) { ok = false; why = 'DID phải có dạng did:cheqd:testnet:<uuid>.'; }
+    else if (tableOn(op) && ikErrors(op).length) { ok = false; why = ikErrors(op)[0]; }
+    else if (needsDoc(op) && !f(op, 'didDocument').value.trim()) { ok = false; why = 'Chưa có DID Document.'; }
+    else if (op === 'update' && umode(op) === 'info' && !svcChanged(op)) { ok = false; why = 'Chưa có thay đổi nào so với bản trên mạng.'; }
     else if (!f(op, 'commit').checked) { ok = false; why = 'Hãy tích ô cam đoan.'; }
   }
   btn.disabled = !ok || state[op].busy;
@@ -596,6 +1113,7 @@ async function lookupDid(op) {
   if (d.ledgerError) html += `<div class="note warn">Không đọc được mạng cheqd: ${esc(d.ledgerError.message)}</div>`;
   if (deactivated) html += `<div class="note bad">DID đã bị vô hiệu hóa: không thể ${op === 'update' ? 'cập nhật' : 'vô hiệu hóa lần nữa'}.</div>`;
   if (r && !d.app) html += `<div class="note info">DID này không do ứng dụng tạo. Vẫn thao tác được nếu bạn giữ khóa authentication hiện hành.</div>`;
+  if (r && !deactivated && d.keyCustody === 'internal') html += `<div class="note info">Registrar đang giữ khóa của DID này (tạo ở Internal Secret Mode): đã chọn <b>Internal Secret</b>, thao tác bằng mã quản lý, không cần ký.</div>`;
   if (d.operations?.length) {
     html += `<table class="hist"><tr><th>#</th><th>Thao tác</th><th>Trạng thái</th><th>Thời điểm</th><th>Khối</th><th>txHash</th></tr>${d.operations.map((o, i) =>
       `<tr><td>${i + 1}</td><td>${esc(o.operationType)}</td><td>${esc(o.state)}</td><td>${esc(fmtTime(o.updatedAt ?? o.createdAt))}</td>
@@ -607,8 +1125,14 @@ async function lookupDid(op) {
       <div>EMAIL</div><div>${esc(o.email || '—')}</div><div>GHI NHẬN LÚC</div><div>${esc(fmtTime(o.createdAt))}</div></div>`
     : 'DID này chưa có thông tin chủ thể trong ứng dụng.';
   renderCurrent(op);
+  // Chọn sẵn chế độ theo nơi giữ khóa; mã quản lý lấy từ trình duyệt nếu đã nhớ
+  if (phase(op) === 'idle' && d.keyCustody) {
+    const radio = $(`[data-f="keymode"][value="${d.keyCustody === 'internal' ? 'internal' : 'client'}"]`, root(op));
+    if (radio) radio.checked = true;
+    f(op, 'mgmtToken').value = d.keyCustody === 'internal' ? store.get(tokenKey(did)) ?? '' : '';
+  }
   if (op === 'update') resetUpdateDoc(op);
-  updateExec(op);
+  applyKeyMode(op);
 }
 function renderCurrent(op) {
   if (op !== 'deactivate') return;
@@ -620,23 +1144,6 @@ function renderCurrent(op) {
 
 /* ===================================================================== DID Document từ khóa công khai */
 function renderKeyNote(op, html) { const el = out(op, 'keynote'); if (el) el.innerHTML = html; }
-async function buildTemplate(op, publicKey, keyMsg) {
-  const s = state[op]; s.template = null;
-  if (!publicKey.trim()) { renderKeyNote(op, '<div class="note bad">Chưa nhập khóa công khai.</div>'); return; }
-  const isHex = /^[0-9a-fA-F]{64}$/.test(publicKey.trim());
-  const q = new URLSearchParams(isHex ? { publicKeyHex: publicKey.trim() } : { publicKeyJwk: publicKey.trim() });
-  if (op === 'update') { const did = f(op, 'did').value.trim(); if (!s.details?.ledger) { renderKeyNote(op, '<div class="note bad">Hãy tra cứu DID trước.</div>'); return; } q.set('did', did); }
-  const ex = await http('GET', '/1.0/did-document?' + q.toString());
-  logExchange(op, 'Dựng DID Document từ khóa công khai', ex);
-  if (ex.status !== 200) { renderKeyNote(op, `<div class="note bad">Registrar không dựng được DID Document: ${esc(ex.response?.error?.message || ex.error || ex.status)}</div>`); return; }
-  const t = s.template = ex.response;
-  f(op, 'didDocument').value = pretty(t.didDocument);
-  if (op === 'create') f(op, 'newDid').value = t.did;
-  f(op, 'jobId').value = ''; f(op, 'secret').value = ''; s.jobId = undefined;   // DID Document mới = thao tác mới
-  renderKeyNote(op, `<div class="note info">${keyMsg ? keyMsg + '<br>' : ''}Registrar đã dựng DID Document: DID <code>${esc(t.did)}</code>, khóa mới <code>${esc(t.keyId.split('#')[1])}</code>${t.replacedKeys ? `, khóa bị thay <code>${esc(t.replacedKeys.map((k) => k.split('#')[1]).join(', '))}</code> (cũng phải ký)` : ''}.${(t.didDocument.service ?? []).length ? ` Service giữ nguyên: <code>${esc(t.didDocument.service.map((x) => frag(x.id)).join(', '))}</code>.` : ''}</div>`);
-  out(op, 'validate').innerHTML = '';
-  updateExec(op);
-}
 
 /* ===================================================================== cập nhật: thay khóa hoặc sửa service */
 const umode = (op) => (op === 'update' ? $('[data-f="umode"]:checked', root(op))?.value ?? 'key' : 'key');
@@ -660,29 +1167,43 @@ function serviceDiff(before, after) {
     changed: [...a.values()].filter((s) => b.has(s.id) && !same(s, b.get(s.id))).map((s) => ({ before: b.get(s.id), after: s })),
   };
 }
+const akaDiff = (before, after) => {
+  const b = (before?.alsoKnownAs ?? []).map(String); const a = (after?.alsoKnownAs ?? []).map(String);
+  return { added: a.filter((x) => !b.includes(x)), removed: b.filter((x) => !a.includes(x)), reordered: a.length === b.length && a.some((x, i) => x !== b[i]) };
+};
+/** Thông tin khác (service, alsoKnownAs) có khác bản trên mạng không */
 function svcChanged(op) {
   let doc; try { doc = readJson(op, 'didDocument', null); } catch { return true; }
-  const d = serviceDiff(ledgerDoc(op), doc);
-  return !!(d.added.length || d.removed.length || d.changed.length);
+  const d = serviceDiff(ledgerDoc(op), doc); const a = akaDiff(ledgerDoc(op), doc);
+  return !!(d.added.length || d.removed.length || d.changed.length || a.added.length || a.removed.length || a.reordered);
+}
+function renderAkaRows(op) {
+  const rows = state.update.aka ?? [];
+  out(op, 'akarows').innerHTML = rows.length ? rows.map((v, i) => `<tr>
+      <td><input type="text" data-aka="${i}" value="${esc(v)}" placeholder="vd: https://kma.edu.vn hoặc did:web:kma.edu.vn" spellcheck="false"></td>
+      <td><button class="btn basic sm" data-act="aka-del" data-i="${i}">Gỡ</button></td></tr>`).join('')
+    : `<tr><td colspan="2" class="pdesc">${ledgerDoc(op) ? 'DID này chưa có alsoKnownAs. Bấm “+ Thêm alsoKnownAs”.' : 'Tra cứu DID trước.'}</td></tr>`;
 }
 
 /** Đổi chế độ hoặc tra cứu lại DID: đặt lại nhóm 3 theo chế độ đang chọn */
 function resetUpdateDoc(op) {
-  const s = state.update; const service = umode(op) === 'service';
+  const s = state.update; const service = umode(op) === 'info';   // Cập nhật thông tin khác
   $$('[data-out="umodes"] label', root(op)).forEach((l) => l.classList.toggle('on', $('input', l).checked));
-  out(op, 'keyrow').classList.toggle('hidden', service);
   out(op, 'svcbox').classList.toggle('hidden', !service);
-  out(op, 'g3hint').textContent = service ? 'sửa service: giữ nguyên khóa, ký bằng khóa authentication hiện hành'
-    : 'thay khóa: bản mới chỉ chứa khóa mới, service giữ nguyên';
-  f(op, 'didDocument').placeholder = service ? 'Tra cứu DID rồi sửa bảng service ở trên; DID Document được dựng từ bản hiện hành trên mạng'
-    : 'Nhập khóa công khai rồi bấm “Dựng DID Document” để Registrar dựng DID Document từ khóa công khai';
+  const m = umode(op);
+  f(op, 'didDocument').placeholder = { info: 'Tra cứu DID rồi sửa alsoKnownAs, service ở trên; DID Document được dựng từ bản hiện hành trên mạng',
+    key: 'Thêm, gỡ khóa hoặc đổi quan hệ xác minh ở bảng trên' }[m];
   s.template = null; f(op, 'didDocument').value = ''; renderKeyNote(op, ''); out(op, 'validate').innerHTML = '';
   if (service) {
     const doc = ledgerDoc(op);
     s.svc = normServices(doc).map((x) => ({ orig: x, name: frag(x.id), type: x.type ?? '', endpoint: x.serviceEndpoint.join(', ') }));
-    renderSvcRows(op);
+    s.aka = [...(doc?.alsoKnownAs ?? [])].map(String);
+    renderSvcRows(op); renderAkaRows(op);
     if (doc) composeServiceDoc(op);
   }
+  out(op, 'retrow')?.classList.toggle('hidden', service);
+  state[op].ikKey = null;
+  applyDocArea(op); setOptions(op);
   lockForm(op); updateExec(op);
 }
 function renderSvcRows(op) {
@@ -703,14 +1224,18 @@ function composeServiceDoc(op) {
     ...(r.orig ?? {}), id: `${did}#${r.name.trim()}`, type: r.type.trim(), serviceEndpoint: endpointList(r.endpoint.split(',')),
   }));
   if (services.length) doc.service = services; else delete doc.service;
+  const aka = (state.update.aka ?? []).map((x) => x.trim()).filter(Boolean);
+  if (aka.length) doc.alsoKnownAs = aka; else delete doc.alsoKnownAs;
   f(op, 'didDocument').value = pretty(doc);
-  const d = serviceDiff(base, doc);
+  const d = serviceDiff(base, doc); const ad = akaDiff(base, doc);
   const auth = (base.authentication ?? []).map(frag).join(', ');
   const ep = (x) => esc(x.serviceEndpoint.join(', '));
   const lines = [
     ...d.added.map((x) => `+ Thêm ${esc(frag(x.id))} (${esc(x.type)}): ${ep(x)}`),
     ...d.changed.map(({ before, after }) => `~ Sửa ${esc(frag(after.id))}: ${before.type === after.type ? '' : esc(before.type) + ' → ' + esc(after.type) + '; '}${ep(before)} → ${ep(after)}`),
     ...d.removed.map((x) => `- Gỡ ${esc(frag(x.id))} (${esc(x.type)}): ${ep(x)}`),
+    ...ad.added.map((x) => `+ Thêm alsoKnownAs ${esc(x)}`),
+    ...ad.removed.map((x) => `- Gỡ alsoKnownAs ${esc(x)}`),
   ];
   renderKeyNote(op, `<div class="note info" style="margin:0 0 8px">Khóa giữ nguyên. Khóa sẽ phải ký: <code>${esc(auth)}</code> (authentication hiện hành).
     ${lines.length ? `<ul class="chg">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : '<div class="pdesc">Chưa có thay đổi nào so với bản trên mạng.</div>'}</div>`);
@@ -743,27 +1268,44 @@ async function loadDocFile(op, file) {
   if (Array.isArray(doc) && doc.length === 1) doc = doc[0];
   if (doc && typeof doc.didDocument === 'object' && !Array.isArray(doc.didDocument)) doc = doc.didDocument;
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return bad('Tệp phải chứa đúng một DID Document (một object JSON).');
+  const target = op === 'update' ? f(op, 'did').value.trim() : null;
+  if (op === 'update' && !s.details?.ledger) return bad('Hãy tra cứu DID trước rồi mới tải tệp.');
   const secretAt = findPrivateKey(doc);
   if (secretAt) {
-    f(op, 'didDocument').value = ''; f(op, 'newDid').value = '';
-    return bad(`Tệp chứa khóa bí mật (<code>${esc(secretAt.replace(/^\./, ''))}</code>) nên giao diện không nạp. Khóa bí mật chỉ được nằm trong did-cli; hãy xóa nó khỏi tệp rồi tải lại.`);
+    f(op, 'didDocument').value = ''; if (op === 'create') f(op, 'newDid').value = '';
+    return bad(`Tệp chứa khóa bí mật (<code>${esc(secretAt.replace(/^\./, ''))}</code>) nên giao diện không nạp. Khóa bí mật chỉ được nằm ở bộ ký phía Client; hãy xóa nó khỏi tệp rồi tải lại.`);
   }
   let note = '';
-  if (!doc.id) {
+  if (op === 'update' && doc.id && doc.id !== target) {
+    return bad(`Tệp là DID Document của <code>${esc(doc.id)}</code>, không phải DID đang tra cứu <code>${esc(target)}</code>. Hãy tra cứu đúng DID đó, hoặc sửa <code>id</code> trong tệp.`);
+  }
+  if (op === 'update' && !doc.id) {
+    doc = { ...(doc['@context'] ? { '@context': doc['@context'] } : {}), id: target, ...doc };
+    note = `Tệp không có <code>id</code>: giao diện dùng DID đang tra cứu. `;
+  } else if (!doc.id) {
     const id = 'did:cheqd:testnet:' + crypto.randomUUID();
     doc = { ...(doc['@context'] ? { '@context': doc['@context'] } : {}), id, ...doc };
     note = `Tệp không có <code>id</code>: giao diện sinh DID mới <code>${esc(id)}</code>. `;
   }
   s.template = null; s.jobId = undefined;
-  f(op, 'didDocument').value = pretty(doc); f(op, 'newDid').value = String(doc.id);
+  f(op, 'didDocument').value = pretty(doc); if (op === 'create') { f(op, 'newDid').value = String(doc.id) === s.ikAuto ? '' : String(doc.id); renderDidHint(op); }
   f(op, 'jobId').value = ''; f(op, 'secret').value = '';
   const vms = (doc.verificationMethod ?? []).map((v) => frag(v.id));
-  const auth = (doc.authentication ?? []).map(frag);
+  const auth = op === 'update' ? expectedSigners(op, doc).map(frag) : (doc.authentication ?? []).map(frag);
   const svc = (doc.service ?? []).map((x) => `${frag(x.id)} (${x.type ?? '?'})`);
   renderKeyNote(op, `<div class="note info">Đã nạp DID Document từ tệp <code>${esc(file.name)}</code> (${file.size} byte). ${note}
     Khóa: <code>${esc(vms.join(', ') || '—')}</code>; khóa sẽ phải ký: <code>${esc(auth.join(', ') || '—')}</code>${svc.length ? `; service: <code>${esc(svc.join(', '))}</code>` : ''}.
-    Registrar sẽ chuẩn hóa (đổi <code>#key-1</code> thành DID URL đầy đủ) và kiểm tra lại ở lần gọi thứ nhất.</div>`);
+    Registrar sẽ chuẩn hóa (đổi <code>#key-1</code> thành DID URL đầy đủ) và kiểm tra lại ở lần gọi thứ nhất${op === 'update' ? '; danh sách khóa phải ký do Registrar quyết định' : ''}.</div>`);
+  ikFromDoc(op, doc);
   validateDoc(op); updateExec(op);
+}
+const absId = (id, did) => (String(id ?? '').startsWith('#') ? did + id : String(id ?? ''));
+const authOf = (d) => (d?.authentication ?? []).map((a) => absId(typeof a === 'string' ? a : a.id, d.id));
+/** Khóa dự kiến phải ký khi cập nhật (cùng quy tắc với module cheqd): thay khóa thì khóa thêm + khóa gỡ, không thì khóa authentication mới + khóa gỡ */
+function expectedSigners(op, doc) {
+  const cur = new Set(authOf(ledgerDoc(op))); const next = new Set(authOf(doc));
+  const removed = [...cur].filter((k) => !next.has(k)); const added = [...next].filter((k) => !cur.has(k));
+  return added.length && removed.length ? [...added, ...removed] : [...new Set([...next, ...removed])];
 }
 
 /** Kiểm tra cục bộ DID và DID Document trước khi gửi (Registrar vẫn kiểm tra lại đầy đủ ở lần gọi thứ nhất) */
@@ -774,6 +1316,12 @@ function validateDoc(op) {
   if (!errs.length && !doc) errs.push('Chưa có DID Document');
   if (doc) {
     if (!/^did:cheqd:testnet:[0-9a-f-]{36}$/i.test(did || '')) errs.push(`DID không đúng dạng did:cheqd:testnet:<uuid>: ${did ?? '(trống)'}`);
+    if (op === 'update' && doc.id !== did) {
+      // Các lỗi khác (controller, tên service) đều suy ra từ lỗi này nên chỉ báo một lỗi
+      out(op, 'validate').innerHTML = `<div class="note bad"><ul class="checks"><li class="bad">${esc(`DID Document này thuộc ${doc.id ?? '(không có id)'}, không phải DID đang tra cứu ${did}`)}.
+        Hãy tra cứu đúng DID của tệp, hoặc sửa <code>id</code> (và các id khóa, service) trong DID Document.</li></ul></div>`;
+      return false;
+    }
     if (doc.id !== did) errs.push(`didDocument.id (${doc.id}) khác DID ${did}`);
     const ctl = [].concat(doc.controller ?? did);
     if (!ctl.includes(did)) errs.push('controller phải là chính DID');
@@ -788,11 +1336,19 @@ function validateDoc(op) {
     const ids = new Set(vms.map((v) => v.id));
     const auth = (doc.authentication ?? []).map((a) => (typeof a === 'string' ? a : a.id));
     if (!auth.length) errs.push('authentication là bắt buộc');
-    if (op === 'create' && vms.length > 1) errs.push(`Khi tạo DID, bộ ký did-cli chỉ ký DID Document có đúng một khóa (tệp có ${vms.length} khóa)`);
-    for (const k of ['keyAgreement', 'capabilityInvocation', 'capabilityDelegation']) {
-      if ((doc[k] ?? []).length) errs.push(`Ứng dụng chưa hỗ trợ trường ${k}`);
+    if ((doc.keyAgreement ?? []).length) errs.push('Ứng dụng chưa hỗ trợ keyAgreement (cần khóa X25519)');
+    for (const k of ['assertionMethod', 'capabilityInvocation', 'capabilityDelegation']) {
+      for (const a of doc[k] ?? []) { const id = typeof a === 'string' ? a : a?.id; if (!ids.has(id) && !ids.has(absId(id, did))) errs.push(`${k} trỏ tới khóa không có trong verificationMethod: ${frag(id)}`); }
     }
-    if (op === 'create' && (doc.alsoKnownAs ?? []).length) errs.push('Ứng dụng chưa hỗ trợ trường alsoKnownAs khi tạo DID');
+    if (op === 'create' && (doc.alsoKnownAs ?? []).length && keyMode(op) !== 'internal') errs.push('Ứng dụng chưa hỗ trợ trường alsoKnownAs khi tạo DID');
+    if (doc.alsoKnownAs !== undefined) {
+      const aka = Array.isArray(doc.alsoKnownAs) ? doc.alsoKnownAs : null;
+      if (!aka) errs.push('alsoKnownAs phải là mảng URI');
+      else {
+        aka.forEach((x) => { if (typeof x !== 'string' || !/^[A-Za-z][A-Za-z0-9+.-]*:\S+$/.test(x)) errs.push(`alsoKnownAs: “${x}” không phải URI (vd https://…, did:…)`); });
+        if (new Set(aka).size !== aka.length) errs.push('alsoKnownAs có giá trị trùng nhau');
+      }
+    }
     for (const a of auth) if (!ids.has(a)) errs.push(`authentication trỏ tới khóa không có trong verificationMethod: ${frag(a)}`);
     const seen = new Set();
     for (const s of normServices(doc)) {
@@ -803,10 +1359,10 @@ function validateDoc(op) {
       if (!String(s.type ?? '').trim()) errs.push(`service ${name ?? s.id}: thiếu type`);
       if (!s.serviceEndpoint.length) errs.push(`service ${name ?? s.id}: thiếu service endpoint`);
     }
-    if (op === 'update' && umode(op) === 'service') {
-      const keys = (d) => JSON.stringify((d?.verificationMethod ?? []).map((v) => [v.id, keyX(v)]).sort());
+    const keys = (d) => JSON.stringify((d?.verificationMethod ?? []).map((v) => [absId(v.id, did), keyX(v)]).sort());
+    if (op === 'update' && umode(op) === 'info') {
       if (keys(doc) !== keys(ledgerDoc(op))) errs.push('Sửa service phải giữ nguyên khóa như bản trên mạng');
-      if (!svcChanged(op)) errs.push('Service chưa thay đổi so với bản trên mạng');
+      if (!svcChanged(op)) errs.push('Chưa có thay đổi nào so với bản trên mạng');
     }
   }
   out(op, 'validate').innerHTML = errs.length
@@ -841,11 +1397,22 @@ function checkSecret(op, secret) {
 /* ===================================================================== hai lần gọi */
 function firstBody(op) {
   const options = readJson(op, 'options', {});
-  if (op === 'create') return { options, secret: {}, didDocument: readJson(op, 'didDocument', null) };
-  if (op === 'update') return { did: f(op, 'did').value.trim(), options, secret: {}, didDocumentOperation: ['setDidDocument'], didDocument: [readJson(op, 'didDocument', null)] };
-  return { did: f(op, 'did').value.trim(), options, secret: {} };
+  // Internal: update/deactivate xác thực bằng mã quản lý; tạo DID và thay khóa thì Registrar tự dựng DID Document
+  const secret = keyMode(op) === 'internal' && op !== 'create' ? { managementToken: f(op, 'mgmtToken').value.trim() } : {};
+  if (op === 'create') {
+    if (needsDoc(op)) return { options, secret, didDocument: readJson(op, 'didDocument', null) };
+    const doc = ikDoc(op); delete doc.verificationMethod; for (const rel of IK_ALL) delete doc[rel];
+    return { options, secret, didDocument: doc };
+  }
+  if (op === 'update') {
+    const body = { did: f(op, 'did').value.trim(), options, secret, didDocumentOperation: ['setDidDocument'] };
+    if (needsDoc(op)) body.didDocument = [readJson(op, 'didDocument', null)];
+    else if (autoKey(op)) body.didDocument = [ikDoc(op)];   // khóa giữ lại và quan hệ mới; khóa mới trong options.requestVerificationMethod
+    return body;
+  }
+  return { did: f(op, 'did').value.trim(), options, secret };
 }
-/** Ô SECRET nhận chỉ phần secret ({signingResponse}) hoặc nguyên kết quả did-cli sign ({jobId, secret}) */
+/** Ô SECRET nhận phần secret ({signingResponse}) hoặc nguyên body lần gọi thứ hai ({jobId, secret}) */
 function secretFromForm(op) {
   let secret = readJson(op, 'secret', {});
   if (secret && secret.jobId && secret.secret) {
@@ -864,8 +1431,12 @@ async function execute(op) {
       if (!checkSecret(op, secret)) return;
       body = { jobId: s.jobId, secret }; title = 'Lần gọi thứ hai: jobId + secret.signingResponse';
     } else {
-      if (op !== 'deactivate' && !validateDoc(op)) throw new Error('DID Document chưa hợp lệ, xem chi tiết ở nhóm 3');
-      body = firstBody(op); title = 'Lần gọi thứ nhất: gửi yêu cầu, nhận jobId và yêu cầu ký';
+      if (needsDoc(op) && !validateDoc(op)) throw new Error('DID Document chưa hợp lệ, xem chi tiết ở nhóm 3');
+      if (autoKey(op)) ikFreshDid(op);   // DID vừa tạo: lần gửi mới dùng DID mới
+      if (autoKey(op) && ikErrors(op).length) throw new Error(ikErrors(op)[0]);
+      body = firstBody(op);
+      title = keyMode(op) === 'internal' ? 'Gọi một lần (Internal Secret): Registrar tự ký và gửi lên mạng'
+        : 'Lần gọi thứ nhất: gửi yêu cầu, nhận jobId và yêu cầu ký';
     }
   } catch (e) { errorOnly(op, esc(e.message) + '.'); return; }
   await send(op, body, title);
@@ -873,6 +1444,7 @@ async function execute(op) {
 async function send(op, body, title) {
   const s = state[op];
   s.busy = true; updateExec(op);
+  pane(op, 'result').innerHTML = '<div class="pdesc">Đang gửi tới Registrar…</div>';   // không để kết quả cũ lẫn với lần gửi này
   try {
     const ex = await http('POST', ENDPOINT[op], body);
     logExchange(op, title, ex);
@@ -883,9 +1455,15 @@ async function send(op, body, title) {
   } finally { s.busy = false; updateExec(op); }
 }
 
-/** Sau mỗi phản hồi: action -> chờ người dùng ký bằng did-cli và dán chữ ký; wait -> gọi lại; finished -> lưu người sở hữu */
+/** Sau mỗi phản hồi: action -> chờ người dùng ký và dán chữ ký; wait -> gọi lại; finished -> lưu người sở hữu */
 async function followUp(op, ex) {
   const st = ex.response?.didState;
+  if (st?.state === 'action' && keyMode(op) !== 'internal' && ex.response?.jobId && !ex.request?.secret?.signingResponse && !ex.request?.jobId && await walletCanSign()) {
+    return signWithWallet(op, ex.response.jobId);   // lần gọi thứ nhất vừa xong: chuyển yêu cầu ký sang ví
+  }
+  if (st?.state === 'action' && keyMode(op) !== 'internal' && ex.response?.jobId && !ex.request?.secret?.signingResponse && !ex.request?.jobId) {
+    addNote(op, `<div class="note warn">Chưa kết nối được ví did-wallet ở ${esc(WALLET_URL)}. Hãy chạy <code>did-wallet serve</code> rồi bấm <button class="btn basic sm" data-act="to-wallet">Gửi sang ví</button>.</div>`);
+  }
   if (st?.state === 'wait') return poll(op);
   if (st?.state === 'finished') return afterFinished(op, ex.response);
 }
@@ -912,19 +1490,23 @@ async function checkState(op) {
 }
 
 async function afterFinished(op, resp) {
-  const s = state[op]; const did = resp.didState.did;
+  const s = state[op]; const did = resp.didState.did; const internal = keyMode(op) === 'internal';
   f(op, 'secret').classList.remove('filled'); out(op, 'secretCheck').innerHTML = '';
+  // Mã quản lý: nhớ trong trình duyệt khi Registrar trả (tạo DID) hoặc khi mã nhập tay vừa dùng thành công; DID đã vô hiệu hóa thì bỏ
+  const token = resp.didState.secret?.managementToken ?? (internal && op === 'update' ? f(op, 'mgmtToken').value.trim() : '');
+  if (op === 'deactivate') store.del(tokenKey(did)); else if (token) store.set(tokenKey(did), token);
+  if (op === 'create') { f(op, 'newDid').value = did; if (autoKey(op)) s.ikUsed = did; }   // giữ bản vừa tạo để xem; sửa tiếp thì sinh DID mới
   if (op === 'create') {
     const owner = { fullName: f(op, 'fullName').value.trim(), organization: f(op, 'organization').value.trim(), email: f(op, 'email').value.trim() };
     if (owner.fullName || owner.organization || owner.email) {
-      const ox = await http('PUT', `/api/v1/did-operations/${encodeURIComponent(s.lastJobId)}/owner`, owner);
+      // Internal Secret xong trong một lần gọi nên phản hồi không có jobId (finished): lấy mã thao tác từ didRegistrationMetadata.operationId
+      const opId = resp.didRegistrationMetadata?.operationId ?? s.lastJobId;
+      const ox = await http('PUT', `/api/v1/did-operations/${encodeURIComponent(opId)}/owner`, owner);
       logExchange(op, 'Lưu thông tin chủ thể', ox);
-      addNote(op, ox.status === 200 ? '<div class="note ok">Đã lưu thông tin chủ thể tại ứng dụng (không ghi lên mạng).</div>'
-        : `<div class="note warn">Không lưu được thông tin chủ thể: ${esc(ox.response?.error?.message || ox.error || ox.status)}</div>`);
+      // Lưu thành công thì không báo (xem trong tab NHẬT KÝ API); chỉ báo khi lỗi
+      if (ox.status !== 200) addNote(op, `<div class="note warn">Không lưu được thông tin chủ thể: ${esc(ox.response?.error?.message || ox.error || ox.status)}</div>`);
     }
   }
-  // Bộ ký chạy tách khỏi trang này nên trang không tự cập nhật kho khóa; người dùng chạy did-cli sync để khóa PENDING thành ACTIVE / REPLACED
-  addNote(op, `<div class="note info">Chạy <code>did-cli sync ${esc(did)}</code> để bộ ký đối chiếu kho khóa với DID Document mới trên mạng.</div>`);
   s.template = null;
   f(op, 'commit').checked = false;
   f(op, 'secret').value = '';   // chữ ký chỉ dùng được cho đúng một thao tác
@@ -936,13 +1518,15 @@ async function afterFinished(op, resp) {
 }
 
 function clearOp(op) {
-  const s = state[op]; Object.assign(s, { template: null, jobId: undefined, lastJobId: undefined, last: null, notes: [], log: [], details: null });
+  const s = state[op]; Object.assign(s, { template: null, jobId: undefined, lastJobId: undefined, last: null, notes: [], log: [], details: null, ikKey: null });
   renderOngoing(op); lockForm(op);
   $$('input[type=text], input[type=email]', root(op)).forEach((i) => { i.value = ''; });
   if (f(op, 'didDocument')) f(op, 'didDocument').value = '';
   if (f(op, 'currentDoc')) f(op, 'currentDoc').value = '';
   f(op, 'secret').value = ''; f(op, 'secret').classList.remove('filled');
   f(op, 'commit').checked = false;
+  if (f(op, 'storeSecrets')) f(op, 'storeSecrets').checked = true;
+  if (f(op, 'returnSecrets')) f(op, 'returnSecrets').checked = false;
   f(op, 'options').value = ''; setOptions(op);
   renderKeyNote(op, '');
   for (const k of ['secretCheck', 'validate', 'details']) { const el = out(op, k); if (el) el.innerHTML = ''; }
@@ -951,7 +1535,7 @@ function clearOp(op) {
   for (const p of ['result', 'didState', 'regMeta', 'docMeta']) pane(op, p).innerHTML = '<div class="pdesc">Chưa có kết quả.</div>';
   pane(op, 'log').innerHTML = '<div class="pdesc">Chưa có lần gọi nào.</div>';
   if (op === 'update') resetUpdateDoc(op);
-  updateExec(op); showTab(op, 'result');
+  applyKeyMode(op); showTab(op, 'result');
 }
 
 /* ===================================================================== danh sách DID */
@@ -1033,31 +1617,59 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.act === 'view') return viewDid(t.dataset.did);
   if (op === 'dids') return;
   if (t.dataset.act === 'lookup') return lookupDid(op);
-  if (t.dataset.act === 'template') return buildTemplate(op, f(op, 'publicKey').value, '');
   if (t.dataset.act === 'validate') return validateDoc(op);
   if (t.dataset.act === 'svc-add') { (state.update.svc = state.update.svc ?? []).push({ name: '', type: '', endpoint: '' }); renderSvcRows(op); composeServiceDoc(op); return; }
   if (t.dataset.act === 'svc-del') { state.update.svc.splice(Number(t.dataset.i), 1); renderSvcRows(op); composeServiceDoc(op); return; }
   if (t.dataset.act === 'svc-reset') return resetUpdateDoc(op);
+  if (t.dataset.act === 'aka-add') { (state.update.aka = state.update.aka ?? []).push(''); renderAkaRows(op); composeServiceDoc(op); $(`[data-aka="${state.update.aka.length - 1}"]`, root(op))?.focus(); return; }
+  if (t.dataset.act === 'aka-del') { state.update.aka.splice(Number(t.dataset.i), 1); renderAkaRows(op); composeServiceDoc(op); return; }
+  if (t.dataset.act === 'ik-add') {
+    const s = state[op]; const names = new Set((s.ik ?? []).map((r) => r.name));
+    let n = Math.max(0, ...[...names, ...(ledgerDoc(op)?.verificationMethod ?? []).map((v) => frag(v.id))].map((x) => Number((String(x).match(/^key-(\d+)$/) || [])[1] || 0))) + 1;
+    while (names.has('key-' + n)) n++;
+    (s.ik = s.ik ?? []).push({ name: 'key-' + n, type: 'JsonWebKey2020', rels: new Set(), existing: false, pub: '', raw: null });
+    renderIkRows(op); ikTouched(op); $(`[data-ik="pub"][data-i="${s.ik.length - 1}"]`, root(op))?.focus(); return;
+  }
+  if (t.dataset.act === 'ik-wallet') return ikFromWallet(op);
+  if (t.dataset.act === 'to-wallet') { const j = state[op].jobId ?? state[op].lastJobId; if (j) signWithWallet(op, j); return; }
+  if (t.dataset.act === 'ik-del') { state[op].ik.splice(Number(t.dataset.i), 1); renderIkRows(op); ikTouched(op); return; }
+  if (t.dataset.act === 'ik-reset') { state[op].ikKey = null; ikEnsure(op); ikTouched(op); return; }
   if (t.dataset.act === 'exec') return execute(op);
   if (t.dataset.act === 'quit') return quitJob(op);
   if (t.dataset.act === 'check') return checkState(op);
   if (t.dataset.act === 'clear') return clearOp(op);
-  if (t.dataset.act === 'copy') { navigator.clipboard?.writeText(pretty(state[op].last)); t.textContent = 'Đã chép'; }
+  if (t.dataset.act === 'copy-val') { navigator.clipboard?.writeText(t.dataset.v); t.textContent = 'Đã chép'; return; }
 });
 document.addEventListener('input', (e) => {
   const block = e.target.closest('.op'); if (!block || block.dataset.op === 'dids') return;
   const op = block.dataset.op; const name = e.target.dataset.f;
-  if (name === 'label') setOptions(op);
+  if (name === 'label' || name === 'storeSecrets' || name === 'returnSecrets') setOptions(op);
+  if (name === 'mgmtToken') renderTokenHint(op);
   if (name === 'umode') resetUpdateDoc(op);
+  if (e.target.dataset.aka !== undefined) { state.update.aka[Number(e.target.dataset.aka)] = e.target.value; composeServiceDoc(op); return; }
   if (e.target.dataset.svc !== undefined) {
     state.update.svc[Number(e.target.dataset.svc)][e.target.dataset.k] = e.target.value;
     composeServiceDoc(op); return;
   }
   if (name === 'keymode') applyKeyMode(op);
+  if (name === 'newDid') { onNewDid(op); return; }
+  if (e.target.dataset.ik) {
+    const r = state[op].ik[Number(e.target.dataset.i)];
+    if (e.target.dataset.ik === 'name') r.name = e.target.value.trim();
+    if (e.target.dataset.ik === 'type') r.type = e.target.value;
+    if (e.target.dataset.ik === 'pub') {
+      r.pub = e.target.value; const k = parsePublicKey(r.pub); r.raw = k.raw ?? null;
+      const st = $(`[data-ikst="${e.target.dataset.i}"]`, root(op)); if (st) st.textContent = r.pub.trim() ? (k.err ?? 'x = ' + b64u(k.raw).slice(0, 10) + '…') : '';
+    }
+    if (e.target.dataset.ik === 'rel') { if (e.target.checked) r.rels.add(e.target.dataset.rel); else r.rels.delete(e.target.dataset.rel); }
+    ikTouched(op); return;
+  }
   if (name === 'secret') { e.target.classList.remove('filled'); out(op, 'secretCheck').innerHTML = ''; renderOngoing(op); }
-  if (name === 'did') { state[op].details = null; out(op, 'details').innerHTML = ''; }
-  if (name === 'didDocument' && op === 'create') { try { const id = JSON.parse(e.target.value).id; f(op, 'newDid').value = typeof id === 'string' ? id : ''; } catch { /* đang gõ dở */ } }
-  if (['commit', 'didDocument', 'secret', 'did'].includes(name)) updateExec(op);
+  if (name === 'did') { state[op].details = null; out(op, 'details').innerHTML = ''; f(op, 'mgmtToken').value = ''; renderTokenHint(op); }
+  if (name === 'didDocument' && autoKey(op)) { ikFreshDid(op); renderIkSum(op); }
+  if (name === 'didDocument' && tableOn(op) && ikClient(op)) ikFromDoc(op, ikDraft(op));
+  if (name === 'didDocument' && op === 'create') { try { const id = JSON.parse(e.target.value).id; f(op, 'newDid').value = typeof id === 'string' && id !== state[op].ikAuto ? id : ''; renderDidHint(op); } catch { /* đang gõ dở */ } }
+  if (['commit', 'didDocument', 'secret', 'did', 'mgmtToken', 'storeSecrets', 'returnSecrets'].includes(name)) updateExec(op);
 });
 document.addEventListener('change', (e) => {
   const block = e.target.closest('.op'); if (!block) return;
@@ -1071,9 +1683,9 @@ for (const ev of ['dragenter', 'dragover', 'dragleave', 'drop']) {
   document.addEventListener(ev, (e) => {
     const zone = e.target.closest?.('[data-out="upload"]'); if (!zone) return;
     e.preventDefault();
-    const busy = phase('create') !== 'idle';
+    const op = zone.closest('.op').dataset.op; const busy = phase(op) !== 'idle';
     zone.classList.toggle('drag', !busy && (ev === 'dragenter' || ev === 'dragover'));
-    if (ev === 'drop' && !busy) loadDocFile('create', e.dataTransfer?.files?.[0]);
+    if (ev === 'drop' && !busy) loadDocFile(op, e.dataTransfer?.files?.[0]);
   });
 }
 window.addEventListener('popstate', route);

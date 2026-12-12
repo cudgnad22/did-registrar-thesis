@@ -1,0 +1,30 @@
+{
+  "name": "did-client-wallet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ví phía Client dựa trên Veramo: nhận yêu cầu ký (signingRequest) từ DID Registrar ở chế độ Client-managed, kiểm tra rồi ký trên máy người dùng",
+  "type": "module",
+  "bin": {
+    "did-wallet": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@cheqd/ts-proto": "4.2.1",
+    "@veramo/core": "7.0.2",
+    "@veramo/data-store-json": "7.0.2",
+    "@veramo/key-manager": "7.0.2",
+    "@veramo/kms-local": "7.0.2"
+  },
+  "devDependencies": {
+    "@cheqd/sdk": "5.5.1",
+    "@noble/curves": "1.9.7",
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
